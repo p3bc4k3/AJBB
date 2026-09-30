@@ -10,6 +10,7 @@ import Quiz from './pages/Quiz';
 import LeClub from './pages/LeClub';
 import Partenaires from './pages/Partenaires';
 import Home from './pages/Home';
+import MentionsLegales from './pages/MentionsLegales';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/le-club" element={<LeClub />} />
           <Route path="/partenaires" element={<Partenaires />} />
+          <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/" element={<Home />} />
         </Routes>
       </div>

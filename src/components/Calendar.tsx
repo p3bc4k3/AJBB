@@ -1,11 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Clock, AlertCircle, Calendar as CalendarIcon, MapPin } from 'lucide-react';
-import { events, Event } from '../../events';
+import { ChevronLeft, ChevronRight, ExternalLink, Clock, AlertCircle, Calendar as CalendarIcon, MapPin, Filter } from 'lucide-react';
+import { events, Event, AGE_TAGS, EVENT_TAGS, eventMatchesAgeTag, eventMatchesEventTag } from '../../events';
 import { holidays, isHoliday, Holiday } from '../../holidays';
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedAgeTag, setSelectedAgeTag] = useState<string>('all');
+  const [selectedEventTag, setSelectedEventTag] = useState<string>('all');
+
+  // Format YYYY-MM-DD attendu par <input type="date">.
+  const formatDateInput = (date: Date) => date.toISOString().slice(0, 10);
+
+  // L'affichage natif de <input type="date"> suit la langue du navigateur/OS
+  // de la personne (pas notre code) : sur un poste en anglais, il peut montrer
+  // Mois/Jour/Année. On affiche donc toujours la date choisie au format
+  // français Jour/Mois/Année en dessous, pour lever toute ambiguïté.
+  const formatDateFr = (isoDate: string) => {
+    if (!isoDate) return '';
+    const [year, month, day] = isoDate.split('-');
+    return `${day}/${month}/${year}`;
+  };
+  const defaultFilterStart = formatDateInput(new Date());
+  const defaultFilterEnd = formatDateInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+
+  const [filterStartDate, setFilterStartDate] = useState<string>(defaultFilterStart);
+  const [filterEndDate, setFilterEndDate] = useState<string>(defaultFilterEnd);
 
   const monthNames = [
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -129,18 +149,34 @@ const Calendar = () => {
   };
 
   const getUpcomingEvents = () => {
-    const now = new Date();
-    const thirtyDaysFromNow = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000));
-    
+    // Un <input type="date"> peut émettre une valeur incomplète pendant la
+    // saisie (ex. juste le mois changé) ; new Date(...) sur une chaîne
+    // invalide donne un "Invalid Date" dont toute comparaison <=/>= renvoie
+    // systématiquement false, ce qui viderait silencieusement toute la liste.
+    // On retombe donc sur la valeur par défaut dès que la date est invalide.
+    const parsedStart = filterStartDate ? new Date(filterStartDate + 'T00:00:00') : null;
+    const now = parsedStart && !isNaN(parsedStart.getTime()) ? parsedStart : new Date();
+
+    const parsedEnd = filterEndDate ? new Date(filterEndDate + 'T23:59:59') : null;
+    const thirtyDaysFromNow = parsedEnd && !isNaN(parsedEnd.getTime())
+      ? parsedEnd
+      : new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000));
+
     return events.filter(event => {
       // Pour les événements multi-jours, utiliser la date de fin pour la comparaison
       const eventEndDate = event.endDate || event.date;
       const eventStartDate = event.date;
-      
-      // L'événement est à venir s'il commence avant 30 jours et se termine après maintenant
-      return eventStartDate <= thirtyDaysFromNow && eventEndDate >= now;
+
+      // L'événement est dans la période filtrée s'il commence avant la date de fin et se termine après la date de début
+      const isUpcoming = eventStartDate <= thirtyDaysFromNow && eventEndDate >= now;
+      return isUpcoming
+        && eventMatchesAgeTag(event, selectedAgeTag)
+        && eventMatchesEventTag(event, selectedEventTag);
     }).sort((a, b) => a.date.getTime() - b.date.getTime());
   };
+
+  const hasActiveTagFilters = selectedAgeTag !== 'all' || selectedEventTag !== 'all'
+    || filterStartDate !== defaultFilterStart || filterEndDate !== defaultFilterEnd;
 
   const getEventsForDate = (date: Date) => {
     const dayEvents = events.filter(event => {
@@ -302,6 +338,11 @@ const Calendar = () => {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-black mb-4 text-gray-900">Calendrier</h1>
           <p className="text-lg text-gray-600">Événements à venir et dates importantes</p>
+        </div>
+
+        <div className="mb-8 p-4 bg-orange-50 rounded-lg border border-orange-200 text-center text-sm text-orange-800">
+          Les dates de ce calendrier sont <strong>prévisionnelles</strong> et peuvent évoluer. Les grands
+          événements du club sont annoncés officiellement sur notre communauté WhatsApp.
         </div>
 
         {/* Événements du jour - Version discrète */}
@@ -598,10 +639,79 @@ const Calendar = () => {
             )}
             
             {!selectedDate && (
+              <>
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Filter size={18} className="text-yellow-600" />
+                    <h4 className="font-bold text-gray-900">Filtrer par catégorie</h4>
+                    {hasActiveTagFilters && (
+                      <button
+                        onClick={() => {
+                          setSelectedAgeTag('all');
+                          setSelectedEventTag('all');
+                          setFilterStartDate(defaultFilterStart);
+                          setFilterEndDate(defaultFilterEnd);
+                        }}
+                        className="ml-auto text-xs text-yellow-700 hover:text-black underline"
+                      >
+                        Réinitialiser
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">Âge</label>
+                      <select
+                        value={selectedAgeTag}
+                        onChange={(e) => setSelectedAgeTag(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
+                      >
+                        <option value="all">Tous les âges</option>
+                        {AGE_TAGS.map((tag) => (
+                          <option key={tag} value={tag}>{tag}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">Type</label>
+                      <select
+                        value={selectedEventTag}
+                        onChange={(e) => setSelectedEventTag(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
+                      >
+                        <option value="all">Tous les types</option>
+                        {EVENT_TAGS.map((tag) => (
+                          <option key={tag} value={tag}>{tag}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">Du</label>
+                      <input
+                        type="date"
+                        value={filterStartDate}
+                        onChange={(e) => setFilterStartDate(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">{formatDateFr(filterStartDate)}</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">Au</label>
+                      <input
+                        type="date"
+                        value={filterEndDate}
+                        onChange={(e) => setFilterEndDate(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">{formatDateFr(filterEndDate)}</p>
+                    </div>
+                  </div>
+                </div>
+
               <div className="space-y-4">
                 {getUpcomingEvents().length === 0 ? (
                   <p className="text-center text-gray-500 py-8">
-                    Aucun événement prévu dans les 30 prochains jours.
+                    Aucun événement ne correspond à cette période/ce filtre.
                   </p>
                 ) : (
                   getUpcomingEvents().map((event, index) => (
@@ -679,10 +789,11 @@ const Calendar = () => {
                   ))
                 )}
               </div>
+              </>
             )}
           </div>
         </div>
-        
+
         {/* Légende */}
         <div className="mt-8 p-4 bg-gray-50 rounded-lg">
           <h4 className="font-semibold text-gray-900 mb-2">Légende</h4>

@@ -333,6 +333,10 @@ const Footer = () => {
         <div className="border-t border-gray-800 pt-8 text-center">
           <p className="text-gray-400">
             &copy; {new Date().getFullYear()} Alliance Judo Bassin Biterrois. Tous droits réservés.
+            {' '}·{' '}
+            <a href="/mentions-legales" className="underline hover:text-white transition-colors duration-200">
+              Mentions légales
+            </a>
           </p>
         </div>
       </div>

@@ -50,6 +50,10 @@ export const SEO_ROUTES: Record<string, SeoEntry> = {
     description:
       "Comment s'inscrire à l'Alliance Judo Bassin Biterrois : pièces à fournir, tarifs et démarches d'inscription.",
   },
+  '/mentions-legales': {
+    title: 'Mentions légales & confidentialité - AJBB',
+    description: "Mentions légales, politique de confidentialité (RGPD) et conditions générales d'utilisation du site de l'Alliance Judo Bassin Biterrois.",
+  },
   '/quiz': {
     title: 'Quiz Judo - Testez vos connaissances - AJBB',
     description: "Un quiz ludique sur la culture judo proposé par l'Alliance Judo Bassin Biterrois.",
