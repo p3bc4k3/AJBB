@@ -257,7 +257,7 @@ const InformationsPratiques = () => {
                 <div className="p-4 bg-gray-50 rounded-lg">
                   <h4 className="font-semibold text-gray-900 mb-2">Sauvian</h4>
                   <div className="text-sm text-gray-600 space-y-1">
-                    <p>Vendredi : 17h45 - 19h30</p>
+                    <p>Vendredi : 18h30 - 19h30</p>
                   </div>
                 </div>
               </div>

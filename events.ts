@@ -185,18 +185,6 @@ export const events: Event[] = [
     locationUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8",
   },
       {
-    title: "Judo Labs",
-    date: new Date("2026-03-02"), // date ou date de début
-    // registrationDeadline: new Date("2025-08-12"), // date limite d'inscription
-    description: "Stage afin de préparer les enfants au passage grade",
-    type: "training", // compétitions, stages ou évènements général
-    category: "Prépoussins, Poussins, Benjamins", // publics concernés
-    ageTags: ["Mini-poussins", "Poussins", "Benjamins"],
-    eventTags: ["Stage"],
-    location: "Chem. Saint-Michel, 34420 Villeneuve-lès-Béziers",
-    locationUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8",
-  },
-      {
     title: "Coupe de l'Hérault Gignac",
     date: new Date("2026-03-08"), // date ou date de début
     // registrationDeadline: new Date("2025-08-12"), // date limite d'inscription
@@ -206,16 +194,6 @@ export const events: Event[] = [
     ageTags: ["Mini-poussins", "Poussins", "Benjamins", "Minimes"],
     location: "Espaco Culturel et Sportif, 34150 Gignac",
     locationUrl: "https://maps.app.goo.gl/gUcL5zL2Zd9kPGEF9",
-  },
-  {
-    date: new Date("2026-03-14"),
-    title: "« Se défendre, se respecter, protéger les autres »",
-    description: "Action de sensibilisation « Se défendre, se respecter, protéger les autres » - après-midi",
-    type: "event",
-    category: "Club",
-    eventTags: ["Vie de club"],
-    location: "Chem. Saint-Michel, 34420 Villeneuve-lès-Béziers",
-    locationUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8"
   },
   {
     date: new Date("2026-03-15"),
@@ -317,16 +295,6 @@ export const events: Event[] = [
     locationUrl: "https://maps.app.goo.gl/RRADUKUoXfEDa7Ko9"
   },
   {
-    date: new Date("2026-04-30"),
-    title: "Cours de judo",
-    description: "Cours de judo - 19h00 à 20h30",
-    type: "training",
-    category: "Club",
-    eventTags: ["Vie de club"],
-    location: "Chem. Saint-Michel, 34420 Villeneuve-lès-Béziers",
-    locationUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8"
-  },
-  {
     date: new Date("2026-05-01"),
     title: "Passage de Grade anticipé",
     description: "Passage de Grade anticipé - Villeneuve-lès-Béziers",
@@ -347,16 +315,6 @@ export const events: Event[] = [
     ageTags: ["Baby"],
     location: "Rue Antoine de Saint-Exupéry, 34490 Thézan-lès-Béziers",
     locationUrl: "https://maps.app.goo.gl/43a6zSveVgwm777i9"
-  },
-  {
-    date: new Date("2026-05-02"),
-    title: "Cours groupé Judo",
-    description: "Cours groupé de Baby à Poussins - Villeneuve-lès-Béziers - 10h30 à 11h30",
-    type: "training",
-    category: "Baby, Prépoussins, Poussins",
-    ageTags: ["Baby", "Mini-poussins", "Poussins"],
-    location: "Chem. Saint-Michel, 34420 Villeneuve-lès-Béziers",
-    locationUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8"
   },
   {
     date: new Date("2026-05-08"),

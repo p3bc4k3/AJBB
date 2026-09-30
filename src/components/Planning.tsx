@@ -30,7 +30,6 @@ const Planning = () => {
       birthYearMin: 2021,
       birthYearMax: 2023,
       sessions: [
-        { day: "Vendredi", time: "17h45-18h15", location: "Sauvian" },
         { day: "Samedi", time: "09h00-09h45", location: "Thézan-lès-Béziers" },
         { day: "Samedi", time: "10h30-11h15", location: "Villeneuve-lès-Béziers" }
       ],
