@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Clock, AlertCircle, Calendar as CalendarIcon, MapPin, Filter, Users } from 'lucide-react';
 import { events, Event, AGE_TAGS, EVENT_TAGS, eventMatchesAgeTag, eventMatchesEventTag } from '../../events';
 import { holidays, isHoliday } from '../../holidays';
+import { useHydrate } from '../utils/hydratation';
 import Banniere from './dojo/Banniere';
 import { ChampDate, Liste } from './dojo/Champ';
 import Glisseur from './dojo/Glisseur';
@@ -26,7 +27,7 @@ const LEGENDE: { type: TypeEvenement; label: string }[] = [
   { type: 'event', label: 'Événements' },
 ];
 
-const Calendar = () => {
+const CalendrierDuJour = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [sens, setSens] = useState<'prev' | 'next' | null>(null);
@@ -478,6 +479,160 @@ const Calendar = () => {
   const aVenir = getUpcomingEvents();
 
   return (
+    <>
+      {getTodayEvents().length > 0 && (
+        <div className="mb-12 rounded-[36px] bg-[var(--creme)] p-6 sm:p-9">
+          <div className="mb-6 flex items-center gap-5">
+            <span className="pastille shrink-0 !bg-surface">
+              <CalendarIcon size={26} aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="titre-carte">Aujourd'hui</h3>
+              <p className="text-encre">
+                {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </p>
+            </div>
+          </div>
+          <div className="space-y-3">{getTodayEvents().map((event, index) => renderEvenement(event, index, false, ''))}</div>
+        </div>
+      )}
+
+      <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
+        <Reveal className="-mx-2 rounded-[32px] bg-papier p-3 shadow-[var(--ombre)] sm:mx-0 sm:p-7 lg:sticky lg:top-28 lg:rounded-[40px]">
+          <div className="mb-3 flex items-center justify-between">
+            <button type="button" aria-label="Mois précédent" onClick={() => changerDeMois('prev')} className="btn btn-doux h-12 w-12 !px-0">
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <h3 className="titre-carte" aria-live="polite">
+              {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+            </h3>
+            <button type="button" aria-label="Mois suivant" onClick={() => changerDeMois('next')} className="btn btn-doux h-12 w-12 !px-0">
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="overflow-hidden">
+            <div className="grid grid-cols-7 py-2 text-center text-[15px] font-bold">
+              {dayHeaders.map((day) => (
+                <div key={day}>{day}</div>
+              ))}
+            </div>
+            {/* La clé rejoue le glissement à chaque changement de mois. */}
+            <div
+              key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
+              className={`relative isolate grid grid-cols-7 gap-y-1 pb-1 ${sens === 'next' ? 'mois-suivant' : sens === 'prev' ? 'mois-precedent' : ''}`}
+            >
+              <Glisseur cible={choisi ? `jour-${choisi}` : null} className="-z-10 !bg-encre" />
+              {getDaysInMonth().map(renderJour)}
+            </div>
+          </div>
+        </Reveal>
+
+        <div>
+          {selectedDate ? (
+            <div key={selectedDate.toDateString()} className="arrivee" aria-live="polite">
+              <h3 className="titre-carte mb-6">
+                Événements du {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]} {selectedDate.getFullYear()}
+              </h3>
+              <div className="mb-7 space-y-4">
+                {getEventsForDate(selectedDate).length === 0 ? (
+                  <p className="py-4">Aucun événement prévu ce jour.</p>
+                ) : (
+                  getEventsForDate(selectedDate).map((event, index) => renderEvenement(event, index))
+                )}
+              </div>
+              <button type="button" onClick={() => setSelectedDate(null)} className="btn btn-doux text-left">
+                ← Retour aux événements à venir
+              </button>
+            </div>
+          ) : (
+            <>
+              <h3 className="titre-carte mb-6">Événements à venir</h3>
+
+              <div className="mb-7 rounded-[28px] bg-[var(--creme)] p-6 sm:p-7">
+                <div className="mb-4 flex min-h-[44px] flex-wrap items-center gap-x-3">
+                  <Filter size={20} aria-hidden="true" className="text-or-fonce" />
+                  <h4 className="font-bold text-encre">Filtrer par catégorie</h4>
+                  {hasActiveTagFilters && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAgeTag('all');
+                        setSelectedEventTag('all');
+                        setFilterStartDate(defaultFilterStart);
+                        setFilterEndDate(defaultFilterEnd);
+                      }}
+                      className="hero-entree ml-auto min-h-[44px] font-bold text-encre underline decoration-or decoration-2 underline-offset-4"
+                    >
+                      Réinitialiser
+                    </button>
+                  )}
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Liste label="Âge" valeur={selectedAgeTag} onChange={setSelectedAgeTag}>
+                    <option value="all">Tous les âges</option>
+                    {AGE_TAGS.map((tag) => (
+                      <option key={tag} value={tag}>{tag}</option>
+                    ))}
+                  </Liste>
+                  <Liste label="Type" valeur={selectedEventTag} onChange={setSelectedEventTag}>
+                    <option value="all">Tous les types</option>
+                    {EVENT_TAGS.map((tag) => (
+                      <option key={tag} value={tag}>{tag}</option>
+                    ))}
+                  </Liste>
+                  <div>
+                    <ChampDate label="Du" valeur={filterStartDate} onChange={setFilterStartDate} />
+                    <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterStartDate)}</p>
+                  </div>
+                  <div>
+                    <ChampDate label="Au" valeur={filterEndDate} onChange={setFilterEndDate} />
+                    <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterEndDate)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                key={[selectedAgeTag, selectedEventTag, filterStartDate, filterEndDate].join('|')}
+                aria-live="polite"
+                className="arrivee space-y-4"
+              >
+                {aVenir.length === 0 ? (
+                  <p className="py-8 text-center">Aucun événement ne correspond à cette période/ce filtre.</p>
+                ) : (
+                  aVenir.map((event, index) => renderEvenement(event, index, true))
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <Reveal className="mt-14 rounded-[28px] bg-papier p-6 sm:p-9 lg:mt-20 lg:rounded-[36px]">
+        <h4 className="titre-carte mb-4">Légende</h4>
+        <div className="flex flex-wrap gap-x-7 gap-y-2">
+          {LEGENDE.map(({ type, label }) => (
+            <div key={type} className="flex items-center gap-2.5 text-encre">
+              <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ backgroundColor: TYPES[type].couleur }} />
+              {label}
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-4xl text-base">
+          <strong className="text-encre">Notes :</strong> Les événements sont basés sur le calendrier prévisionnel.
+          Les dates et lieux peuvent être modifiés. Les vacances scolaires correspondent à la zone C (Académie de Montpellier).{' '}
+          <strong className="text-encre">Cliquez sur un jour</strong> pour voir les événements de cette date. Les inscriptions se font via le formulaire Google du club.
+        </p>
+      </Reveal>
+    </>
+  );
+};
+
+/** Les dates du jour ne sont connues que dans le navigateur, pas au build. */
+const Calendar = () => {
+  const pret = useHydrate();
+
+  return (
     <div id="calendrier">
       <Banniere titre="Calendrier" intro="Événements à venir et dates importantes" decor="cathedrale" />
 
@@ -489,150 +644,7 @@ const Calendar = () => {
             événements du club sont annoncés officiellement sur notre communauté WhatsApp.
           </p>
 
-          {getTodayEvents().length > 0 && (
-            <div className="mb-12 rounded-[36px] bg-[var(--creme)] p-6 sm:p-9">
-              <div className="mb-6 flex items-center gap-5">
-                <span className="pastille shrink-0 !bg-surface">
-                  <CalendarIcon size={26} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="titre-carte">Aujourd'hui</h3>
-                  <p className="text-encre">
-                    {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-3">{getTodayEvents().map((event, index) => renderEvenement(event, index, false, ''))}</div>
-            </div>
-          )}
-
-          <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
-            <Reveal className="-mx-2 rounded-[32px] bg-papier p-3 shadow-[var(--ombre)] sm:mx-0 sm:p-7 lg:sticky lg:top-28 lg:rounded-[40px]">
-              <div className="mb-3 flex items-center justify-between">
-                <button type="button" aria-label="Mois précédent" onClick={() => changerDeMois('prev')} className="btn btn-doux h-12 w-12 !px-0">
-                  <ChevronLeft size={22} aria-hidden="true" />
-                </button>
-                <h3 className="titre-carte" aria-live="polite">
-                  {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
-                </h3>
-                <button type="button" aria-label="Mois suivant" onClick={() => changerDeMois('next')} className="btn btn-doux h-12 w-12 !px-0">
-                  <ChevronRight size={22} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="overflow-hidden">
-                <div className="grid grid-cols-7 py-2 text-center text-[15px] font-bold">
-                  {dayHeaders.map((day) => (
-                    <div key={day}>{day}</div>
-                  ))}
-                </div>
-                {/* La clé rejoue le glissement à chaque changement de mois. */}
-                <div
-                  key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
-                  className={`relative isolate grid grid-cols-7 gap-y-1 pb-1 ${sens === 'next' ? 'mois-suivant' : sens === 'prev' ? 'mois-precedent' : ''}`}
-                >
-                  <Glisseur cible={choisi ? `jour-${choisi}` : null} className="-z-10 !bg-encre" />
-                  {getDaysInMonth().map(renderJour)}
-                </div>
-              </div>
-            </Reveal>
-
-            <div>
-              {selectedDate ? (
-                <div key={selectedDate.toDateString()} className="arrivee" aria-live="polite">
-                  <h3 className="titre-carte mb-6">
-                    Événements du {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]} {selectedDate.getFullYear()}
-                  </h3>
-                  <div className="mb-7 space-y-4">
-                    {getEventsForDate(selectedDate).length === 0 ? (
-                      <p className="py-4">Aucun événement prévu ce jour.</p>
-                    ) : (
-                      getEventsForDate(selectedDate).map((event, index) => renderEvenement(event, index))
-                    )}
-                  </div>
-                  <button type="button" onClick={() => setSelectedDate(null)} className="btn btn-doux text-left">
-                    ← Retour aux événements à venir
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <h3 className="titre-carte mb-6">Événements à venir</h3>
-
-                  <div className="mb-7 rounded-[28px] bg-[var(--creme)] p-6 sm:p-7">
-                    <div className="mb-4 flex min-h-[44px] flex-wrap items-center gap-x-3">
-                      <Filter size={20} aria-hidden="true" className="text-or-fonce" />
-                      <h4 className="font-bold text-encre">Filtrer par catégorie</h4>
-                      {hasActiveTagFilters && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedAgeTag('all');
-                            setSelectedEventTag('all');
-                            setFilterStartDate(defaultFilterStart);
-                            setFilterEndDate(defaultFilterEnd);
-                          }}
-                          className="hero-entree ml-auto min-h-[44px] font-bold text-encre underline decoration-or decoration-2 underline-offset-4"
-                        >
-                          Réinitialiser
-                        </button>
-                      )}
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Liste label="Âge" valeur={selectedAgeTag} onChange={setSelectedAgeTag}>
-                        <option value="all">Tous les âges</option>
-                        {AGE_TAGS.map((tag) => (
-                          <option key={tag} value={tag}>{tag}</option>
-                        ))}
-                      </Liste>
-                      <Liste label="Type" valeur={selectedEventTag} onChange={setSelectedEventTag}>
-                        <option value="all">Tous les types</option>
-                        {EVENT_TAGS.map((tag) => (
-                          <option key={tag} value={tag}>{tag}</option>
-                        ))}
-                      </Liste>
-                      <div>
-                        <ChampDate label="Du" valeur={filterStartDate} onChange={setFilterStartDate} />
-                        <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterStartDate)}</p>
-                      </div>
-                      <div>
-                        <ChampDate label="Au" valeur={filterEndDate} onChange={setFilterEndDate} />
-                        <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterEndDate)}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    key={[selectedAgeTag, selectedEventTag, filterStartDate, filterEndDate].join('|')}
-                    aria-live="polite"
-                    className="arrivee space-y-4"
-                  >
-                    {aVenir.length === 0 ? (
-                      <p className="py-8 text-center">Aucun événement ne correspond à cette période/ce filtre.</p>
-                    ) : (
-                      aVenir.map((event, index) => renderEvenement(event, index, true))
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          <Reveal className="mt-14 rounded-[28px] bg-papier p-6 sm:p-9 lg:mt-20 lg:rounded-[36px]">
-            <h4 className="titre-carte mb-4">Légende</h4>
-            <div className="flex flex-wrap gap-x-7 gap-y-2">
-              {LEGENDE.map(({ type, label }) => (
-                <div key={type} className="flex items-center gap-2.5 text-encre">
-                  <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ backgroundColor: TYPES[type].couleur }} />
-                  {label}
-                </div>
-              ))}
-            </div>
-            <p className="mt-6 max-w-4xl text-base">
-              <strong className="text-encre">Notes :</strong> Les événements sont basés sur le calendrier prévisionnel.
-              Les dates et lieux peuvent être modifiés. Les vacances scolaires correspondent à la zone C (Académie de Montpellier).{' '}
-              <strong className="text-encre">Cliquez sur un jour</strong> pour voir les événements de cette date. Les inscriptions se font via le formulaire Google du club.
-            </p>
-          </Reveal>
+          {pret ? <CalendrierDuJour /> : <div className="min-h-screen" />}
         </div>
       </section>
     </div>

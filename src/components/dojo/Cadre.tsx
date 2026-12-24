@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useHydrate } from '../../utils/hydratation';
 
 /** Contenu d'un autre site ; un soleil tourne tant qu'il n'est pas chargé. */
-const Cadre = ({ children, ...reste }: React.IframeHTMLAttributes<HTMLIFrameElement>) => {
+const Cadre = ({ children, src, ...reste }: React.IframeHTMLAttributes<HTMLIFrameElement>) => {
   const [charge, setCharge] = useState(false);
+  // L'adresse attend React, qui sinon manquerait la fin du chargement.
+  const pret = useHydrate();
 
   return (
     <>
@@ -12,7 +15,7 @@ const Cadre = ({ children, ...reste }: React.IframeHTMLAttributes<HTMLIFrameElem
       >
         <SoleilAttente />
       </span>
-      <iframe {...reste} onLoad={() => setCharge(true)}>
+      <iframe {...reste} src={pret ? src : undefined} onLoad={() => pret && setCharge(true)}>
         {children}
       </iframe>
     </>

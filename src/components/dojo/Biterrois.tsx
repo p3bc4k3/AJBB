@@ -145,18 +145,20 @@ export const Vignes = ({ sol, de, a, rangs = 4 }: VignesProps) => (
       const pas = 15 * taille;
       const bas = 9 + rang * (10 + rang * 1.8);
       const pieds = Array.from({ length: Math.floor((a - de) / pas) }, (_, i) => de + (i + (rang % 2) / 2) * pas);
+      // Arrondi : ces tracés sont écrits dans le HTML de la page.
+      const t = (n: number) => Number((n * taille).toFixed(2));
       const place = (x: number) => `${x.toFixed(1)} ${(sol(x) + bas).toFixed(1)}`;
       return (
         <g key={rang} className="rang-vigne" style={{ '--i': rang } as React.CSSProperties}>
           <path d={`M${pieds.map(place).join('L')}`} stroke="var(--trait)" strokeWidth=".5" />
           <path
-            d={pieds.map((x) => `M${place(x)}q${taille} ${-3 * taille} 0 ${-6 * taille}`).join('')}
+            d={pieds.map((x) => `M${place(x)}q${t(1)} ${t(-3)} 0 ${t(-6)}`).join('')}
             stroke={ENCRE}
             strokeWidth={0.9 * taille + 0.2}
           />
           <path
             d={pieds
-              .map((x) => `M${place(x)}m${-6.2 * taille} ${-6.5 * taille}c${-0.4 * taille} ${-5.4 * taille} ${3 * taille} ${-6.6 * taille} ${6.2 * taille} ${-6.6 * taille}s${6.6 * taille} ${1.2 * taille} ${6.2 * taille} ${6.6 * taille}c${-2 * taille} ${2.4 * taille} ${-10.4 * taille} ${2.4 * taille} ${-12.4 * taille} 0`)
+              .map((x) => `M${place(x)}m${t(-6.2)} ${t(-6.5)}c${t(-0.4)} ${t(-5.4)} ${t(3)} ${t(-6.6)} ${t(6.2)} ${t(-6.6)}s${t(6.6)} ${t(1.2)} ${t(6.2)} ${t(6.6)}c${t(-2)} ${t(2.4)} ${t(-10.4)} ${t(2.4)} ${t(-12.4)} 0`)
               .join('')}
             fill="var(--feuille)"
             stroke="var(--feuille-trait)"

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Camera, Image as ImageIcon, Newspaper } from 'lucide-react';
 import PageDojo from '../components/dojo/PageDojo';
 import Banniere from '../components/dojo/Banniere';
-import { SoleilAttente } from '../components/dojo/Cadre';
 import Choix from '../components/dojo/Choix';
 import Couverture from '../components/dojo/Couverture';
 import Note from '../components/dojo/Note';
@@ -11,7 +11,8 @@ import Vague from '../components/dojo/Vague';
 import AppelInscription from '../components/AppelInscription';
 import PhotoGallery from '../components/PhotoGallery';
 import Videos from '../components/Videos';
-import { loadAlbums, Album } from '../utils/albums';
+import { albums } from '../utils/albums';
+import { useHydrate } from '../utils/hydratation';
 
 type Onglet = 'photos' | 'actualites';
 
@@ -32,24 +33,14 @@ const LienReseau = ({ href, children }: { href: string; children: React.ReactNod
 );
 
 const Photos = () => {
-  const [albums, setAlbums] = useState<Album[]>([]);
-  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
-  const [loading, setLoading] = useState(true);
+  // L'album ouvert est dans l'adresse (?album=…) : lien direct et bouton Précédent.
+  const [parametres, setParametres] = useSearchParams();
+  const demande = useHydrate() ? parametres.get('album') : null;
+  const selectedAlbum = albums.find(({ id }) => id === demande);
   const [activeTab, setActiveTab] = useState<Onglet>('photos');
 
-  useEffect(() => {
-    try {
-      const loadedAlbums = loadAlbums();
-      setAlbums(loadedAlbums);
-    } catch (error) {
-      console.error('Erreur lors du chargement des albums:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const ouvrirAlbum = (album: Album | null) => {
-    setSelectedAlbum(album);
+  const ouvrirAlbum = (id: string | null) => {
+    setParametres(id ? { album: id } : {});
     window.scrollTo(0, 0);
   };
 
@@ -87,13 +78,6 @@ const Photos = () => {
                   </p>
                 </Note>
               </>
-            ) : loading ? (
-              <div className="py-12 text-center">
-                <div className="flex justify-center">
-                  <SoleilAttente />
-                </div>
-                <p className="mt-4">Chargement des albums...</p>
-              </div>
             ) : albums.length === 0 ? (
               <div className="mx-auto max-w-xl py-12 text-center">
                 <span className="pastille mx-auto mb-6">
@@ -106,7 +90,7 @@ const Photos = () => {
               <div className="grid gap-x-7 gap-y-12 sm:grid-cols-2">
                 {albums.map((album, index) => (
                   <Reveal key={album.id} rang={index % 2} effet="grandit">
-                    <div className="zoom group relative cursor-pointer" onClick={() => ouvrirAlbum(album)}>
+                    <div className="zoom group relative cursor-pointer" onClick={() => ouvrirAlbum(album.id)}>
                       <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[48px]">
                         <Couverture album={album} />
                       </div>

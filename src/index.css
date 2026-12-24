@@ -522,19 +522,23 @@
   /* Écran d'ouverture et transition entre les pages (voir Rideau.tsx). */
   .rideau {
     @apply fixed inset-0 z-[100] flex items-center justify-center bg-[var(--dune)];
+    visibility: hidden;
+    transform: translateY(120%);
   }
   .rideau-vague {
     @apply absolute inset-x-0 h-[16vh] w-full;
   }
-  .rideau-cache {
-    visibility: hidden;
-    transform: translateY(120%);
+  [data-rideau='couvert'] .rideau {
+    visibility: visible;
+    transform: none;
   }
-  .rideau-monte {
+  [data-rideau='monte'] .rideau {
+    visibility: visible;
     transform: none;
     transition: transform 0.65s cubic-bezier(0.7, 0, 0.2, 1);
   }
-  .rideau-leve {
+  [data-rideau='leve'] .rideau {
+    visibility: visible;
     pointer-events: none;
     transform: translateY(-120%);
     transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
@@ -551,14 +555,14 @@
   .rideau-cercle {
     stroke-dasharray: 1;
   }
-  .rideau-couvert .rideau-cercle {
-    animation: tracer 1.15s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  [data-rideau='couvert'] .rideau-cercle {
+    animation: tracer 0.7s cubic-bezier(0.6, 0, 0.2, 1) backwards;
   }
-  .rideau-monte .rideau-cercle {
+  [data-rideau='monte'] .rideau-cercle {
     animation: tracer 0.6s ease-out 0.2s backwards;
   }
-  .rideau-couvert .rideau-soleil {
-    animation: soleil-rideau 0.9s var(--sortie);
+  [data-rideau='couvert'] .rideau-soleil {
+    animation: soleil-rideau 0.6s var(--sortie);
   }
 
   /* En-tête rangé en descendant, rendu en remontant ou au clavier. */

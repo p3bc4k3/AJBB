@@ -1,36 +1,22 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { allerASection, mouvementReduit } from '../../utils/defilement';
+import { prechargerPage } from '../../routes';
 
-// couvert : posé dès le chargement ; monte : vient couvrir la page ;
-// leve : découvre la page ; cache : hors écran.
+// État posé sur <html data-rideau>, lu par index.css.
+// couvert : ouverture de l'accueil, gérée par index.html sans attendre React ;
+// monte : vient couvrir la page ; leve : découvre la page ; cache : hors écran.
 type Etat = 'couvert' | 'monte' | 'leve' | 'cache';
 
-// Noms écrits en entier pour que Tailwind garde ces classes.
-const CLASSES: Record<Etat, string> = {
-  couvert: 'rideau-couvert',
-  monte: 'rideau-monte',
-  leve: 'rideau-leve',
-  cache: 'rideau-cache',
+const lireEtat = () => document.documentElement.dataset.rideau as Etat | undefined;
+const changer = (etat: Etat) => {
+  document.documentElement.dataset.rideau = etat;
 };
 
 const DUREE_MONTEE = 650;
 const DUREE_LEVEE = 900;
-const ACCUEIL_MIN = 1200;
-const ACCUEIL_MAX = 2600;
-const CLE = 'ajbb-ouverture';
 
 const attendre = (ms: number) => new Promise<void>((suite) => window.setTimeout(suite, ms));
-
-const premiereVisite = () => {
-  try {
-    if (sessionStorage.getItem(CLE)) return false;
-    sessionStorage.setItem(CLE, '1');
-  } catch {
-    // Stockage refusé : l'ouverture est simplement rejouée.
-  }
-  return true;
-};
 
 const VAGUE = 'M0 60C240 0 480 0 720 50S1200 110 1440 50V121H0Z';
 
@@ -41,36 +27,7 @@ const VAGUE = 'M0 60C240 0 480 0 720 50S1200 110 1440 50V121H0Z';
 const Rideau = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [etat, setEtat] = useState<Etat>(() =>
-    pathname === '/' && !window.location.hash && !mouvementReduit() && premiereVisite() ? 'couvert' : 'cache'
-  );
-  const occupe = useRef(etat !== 'cache');
-
-  // Le hero attend ce signal pour jouer son entrée (voir index.css).
-  useLayoutEffect(() => {
-    document.documentElement.dataset.rideau = etat;
-  }, [etat]);
-
-  const lever = useCallback(async () => {
-    setEtat('leve');
-    await attendre(DUREE_LEVEE);
-    setEtat('cache');
-    occupe.current = false;
-  }, []);
-
-  useEffect(() => {
-    if (etat !== 'couvert') return;
-    let actif = true;
-    const image = document.querySelector<HTMLImageElement>('.judokas');
-    const pret = Promise.all([attendre(ACCUEIL_MIN), document.fonts.ready, image?.decode().catch(() => undefined)]);
-    Promise.race([pret, attendre(ACCUEIL_MAX)]).then(() => {
-      if (actif) lever();
-    });
-    return () => {
-      actif = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const occupe = useRef(false);
 
   // Liens internes des pages passées au nouveau design.
   useEffect(() => {
@@ -89,20 +46,29 @@ const Rideau = () => {
       }
       if (mouvementReduit()) return;
       event.preventDefault();
-      if (occupe.current) return;
+      if (occupe.current || lireEtat() === 'couvert') return;
       occupe.current = true;
-      setEtat('monte');
-      await attendre(DUREE_MONTEE + 200);
+      changer('monte');
+      try {
+        await Promise.all([attendre(DUREE_MONTEE), prechargerPage(href.split(/[?#]/)[0])]);
+      } catch {
+        // Fichier absent ou réseau coupé : le navigateur ouvre lui-même la page.
+        window.location.assign(href);
+        return;
+      }
       navigate(href);
-      await attendre(120);
-      lever();
+      await attendre(80);
+      changer('leve');
+      await attendre(DUREE_LEVEE);
+      changer('cache');
+      occupe.current = false;
     };
     document.addEventListener('click', auClic, true);
     return () => document.removeEventListener('click', auClic, true);
-  }, [pathname, navigate, lever]);
+  }, [pathname, navigate]);
 
   return (
-    <div className={`rideau ${CLASSES[etat]}`} aria-hidden="true">
+    <div className="rideau" aria-hidden="true">
       <svg className="rideau-vague bottom-full -mb-px" viewBox="0 0 1440 120" preserveAspectRatio="none">
         <path d={VAGUE} fill="var(--dune)" />
       </svg>
@@ -125,7 +91,7 @@ const Rideau = () => {
           <circle cx="100" cy="100" r="84" fill="var(--papier)" />
           <circle className="rideau-cercle" cx="100" cy="100" r="93" pathLength={1} stroke="var(--encre)" strokeWidth="1.6" />
         </svg>
-        <img src="/img/Logo.png" alt="" width={749} height={410} />
+        <img src="/img/logo-320.webp" alt="" width={749} height={410} />
       </div>
     </div>
   );

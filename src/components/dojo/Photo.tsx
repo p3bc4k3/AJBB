@@ -6,7 +6,11 @@ const Photo = ({ className = '', alt, onLoad, onError, ...reste }: React.ImgHTML
   const [chargee, setChargee] = useState(true);
 
   useLayoutEffect(() => {
-    if (ref.current && !ref.current.complete) setChargee(false);
+    const image = ref.current;
+    if (!image) return;
+    if (!image.complete) setChargee(false);
+    // Échec survenu avant l'arrivée de React : l'événement est rejoué.
+    else if (image.currentSrc && !image.naturalWidth) image.dispatchEvent(new Event('error'));
   }, []);
 
   return (

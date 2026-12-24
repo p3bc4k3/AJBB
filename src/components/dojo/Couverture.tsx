@@ -1,9 +1,9 @@
 import React from 'react';
-import { Album } from '../../utils/albums';
+import type { Album } from '../../utils/albums';
 import Photo from './Photo';
 
 /** Couverture d'album : vignette légère si elle existe, sinon la photo d'origine. */
-const Couverture = ({ album }: { album: Album }) => (
+const Couverture = ({ album }: { album: Pick<Album, 'id' | 'displayName' | 'coverPhoto'> }) => (
   <Photo
     src={`/img/covers/${album.id}.webp`}
     onError={(event) => {

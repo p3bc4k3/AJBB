@@ -25,6 +25,7 @@ const Hero = () => (
           alt="Pratique du judo - AJBB"
           width={928}
           height={1006}
+          {...{ fetchpriority: 'high' }}
           className="judokas h-full w-auto max-w-none"
         />
       </div>
@@ -73,7 +74,7 @@ const Hero = () => (
         <ul className="suite mx-auto grid max-w-sm grid-cols-2 gap-x-4 gap-y-7 text-center text-base font-bold leading-tight text-encre sm:max-w-4xl sm:grid-cols-4">
           <li className="flex flex-col items-center gap-3">
             <span className="pastille">
-              <img src="/img/Logo.png" alt="AJBB" width={749} height={410} className="h-6 w-auto" />
+              <img src="/img/logo-320.webp" alt="AJBB" width={749} height={410} className="h-6 w-auto" />
             </span>
             Club de Judo
           </li>

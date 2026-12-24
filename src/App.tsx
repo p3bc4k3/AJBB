@@ -1,41 +1,25 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import SeoManager from './components/SeoManager';
 import RetourEnHaut from './components/RetourEnHaut';
 import Rideau from './components/dojo/Rideau';
-import Inscription from './pages/Inscription';
-import InformationsPratiques from './pages/InformationsPratiques';
-import Planning from './pages/Planning';
-import Calendrier from './pages/Calendrier';
-import Photos from './pages/Photos';
-import Quiz from './pages/Quiz';
-import LeClub from './pages/LeClub';
-import Partenaires from './pages/Partenaires';
-import Home from './pages/Home';
-import MentionsLegales from './pages/MentionsLegales';
+import { PAGES } from './routes';
 
-function App() {
-  return (
-    <Router>
-      <div className="min-h-screen">
-        <SeoManager />
-        <RetourEnHaut />
-        <Routes>
-          <Route path="/inscription" element={<Inscription />} />
-          <Route path="/informations-pratiques" element={<InformationsPratiques />} />
-          <Route path="/planning" element={<Planning />} />
-          <Route path="/calendrier" element={<Calendrier />} />
-          <Route path="/photos" element={<Photos />} />
-          <Route path="/quiz" element={<Quiz />} />
-          <Route path="/le-club" element={<LeClub />} />
-          <Route path="/partenaires" element={<Partenaires />} />
-          <Route path="/mentions-legales" element={<MentionsLegales />} />
-          <Route path="/" element={<Home />} />
-        </Routes>
-        <Rideau />
-      </div>
-    </Router>
-  );
-}
+// Le routeur est fourni par main.tsx dans le navigateur, par prerendu.tsx au build.
+const App = () => (
+  <div className="min-h-screen">
+    {/* En premier : l'écran d'ouverture doit couvrir la page dès son arrivée. */}
+    <Rideau />
+    <SeoManager />
+    <RetourEnHaut />
+    <Suspense fallback={null}>
+      <Routes>
+        {PAGES.map(({ chemin, Page }) => (
+          <Route key={chemin} path={chemin} element={<Page />} />
+        ))}
+      </Routes>
+    </Suspense>
+  </div>
+);
 
 export default App;
