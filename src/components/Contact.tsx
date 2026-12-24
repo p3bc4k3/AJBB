@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import TitreSection from './dojo/TitreSection';
+import Vague from './dojo/Vague';
 import Reveal from './dojo/Reveal';
 
 const enseignants = [
@@ -13,13 +14,14 @@ const MAILTO =
 
 const Contact = () => (
   <section id="contact" className="section">
+    <Vague className="text-papier" />
     <div className="conteneur">
       <TitreSection titre="Contact" intro="Nous sommes là pour répondre à vos questions" />
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
         {enseignants.map(({ nom, role, tel, affichage }, index) => (
           <Reveal key={nom} rang={index}>
-            <div className="carte flex h-full flex-col items-start p-7">
+            <div className="carte flex h-full flex-col items-start p-8">
               <h3 className="titre-carte">{nom}</h3>
               <p className="mb-6">{role}</p>
               <a href={`tel:${tel}`} className="btn mt-auto">
@@ -30,7 +32,7 @@ const Contact = () => (
           </Reveal>
         ))}
         <Reveal rang={2} className="md:col-span-2 lg:col-span-1">
-          <div className="carte flex h-full flex-col items-start p-7">
+          <div className="carte flex h-full flex-col items-start p-8">
             <h3 className="titre-carte">Email</h3>
             <p className="mb-6 [overflow-wrap:anywhere] text-base">alliancejudobassinbiterrois@gmail.com</p>
             <button
@@ -47,8 +49,10 @@ const Contact = () => (
         </Reveal>
       </div>
 
-      <Reveal className="mt-10 flex max-w-3xl gap-4 border-l-4 border-or pl-5">
-        <MapPin size={22} aria-hidden="true" className="mt-1 shrink-0 text-or-fonce" />
+      <Reveal className="mt-12 flex max-w-3xl items-start gap-5">
+        <span className="pastille shrink-0">
+          <MapPin size={24} aria-hidden="true" />
+        </span>
         <div>
           <h4 className="font-bold text-encre">Venez nous rencontrer</h4>
           <p>

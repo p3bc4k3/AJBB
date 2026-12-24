@@ -1,82 +1,89 @@
 import React from 'react';
 import { Baby, Calendar, MapPin, Medal, Trophy } from 'lucide-react';
 import Paysage from './dojo/Paysage';
-import Dojo from './dojo/Dojo';
+import Vague from './dojo/Vague';
 
 const retard = (secondes: number) => ({ '--retard': `${secondes}s` }) as React.CSSProperties;
 
 const reperes = [
-  { icone: <Baby size={20} aria-hidden="true" />, label: 'De 3 à 99 ans' },
-  { icone: <Trophy size={20} aria-hidden="true" />, label: 'Compétitions' },
-  { icone: <MapPin size={20} aria-hidden="true" />, label: 'Bassin Biterrois' },
+  { icone: <Baby size={22} aria-hidden="true" />, label: 'De 3 à 99 ans' },
+  { icone: <Trophy size={22} aria-hidden="true" />, label: 'Compétitions' },
+  { icone: <MapPin size={22} aria-hidden="true" />, label: 'Bassin Biterrois' },
 ];
 
 const Hero = () => (
-  <section id="accueil" className="pt-[var(--hauteur-entete)]">
-    <div className="relative overflow-hidden lg:h-[clamp(620px,calc(100vh-80px),760px)]">
-      <Paysage className="absolute inset-x-0 bottom-0 h-[340px] w-full sm:h-[460px] lg:h-full" />
-
-      <div className="conteneur relative h-full pb-6 lg:pb-0">
-        <h1 className="hero-entree pt-6 text-[clamp(1.9rem,10vw,4.75rem)] font-black uppercase leading-[1.06] tracking-[-0.015em] text-encre lg:pt-16">
-          Alliance Judo<br />
-          <span>Bassin Biterrois</span>
-        </h1>
-        <p className="hero-entree mb-5 mt-3 text-[19px] font-medium text-encre lg:mb-8 lg:mt-5 lg:text-2xl" style={retard(0.1)}>
-          Le judo pour tous, dès 3 ans.
-        </p>
-
-        <div className="hero-entree grid grid-cols-2 gap-2.5 sm:flex sm:gap-3.5" style={retard(0.2)}>
-          <a href="/planning" className="btn px-2 sm:px-6">
-            <Calendar size={20} aria-hidden="true" className="hidden min-[360px]:block" />
-            Voir le planning
-          </a>
-          <a href="/inscription" className="btn btn-contour px-2 sm:px-6">
-            S'inscrire
-          </a>
-        </div>
-        <a href="/le-club" className="hero-entree lien mt-2.5 lg:mt-4" style={retard(0.3)}>
-          → Découvrir nos valeurs et notre équipe
-        </a>
-
-        <Dojo className="-mx-1.5 mt-5 sm:mx-auto sm:max-w-[560px] lg:absolute lg:right-3 xl:-right-2 lg:bottom-8 lg:mt-0 lg:w-[min(640px,50vw)] lg:max-w-none">
-          <img
-            src="/img/main/judo.jpg"
-            srcSet="/img/main/judo-480.webp 480w, /img/main/judo-960.webp 960w"
-            sizes="(min-width: 640px) 360px, 55vw"
-            alt="Pratique du judo - AJBB"
-            width={2048}
-            height={1366}
-            className="h-full w-full object-cover"
-          />
-        </Dojo>
+  <section id="accueil" className="overflow-hidden bg-gradient-to-b from-papier to-[#fdeebf] pt-[var(--hauteur-entete)]">
+    <div className="relative h-[clamp(230px,36vh,300px)] md:h-[clamp(300px,48vh,480px)]">
+      <Paysage className="absolute inset-0 h-full w-full overflow-visible" />
+      <div className="absolute bottom-[14%] left-1/2 h-[80%] -translate-x-1/2">
+        <img
+          src="/img/main/judokas-928.webp"
+          srcSet="/img/main/judokas-480.webp 480w, /img/main/judokas-928.webp 928w"
+          sizes="(min-width: 768px) 360px, 220px"
+          alt="Pratique du judo - AJBB"
+          width={928}
+          height={1006}
+          className="judokas h-full w-auto max-w-none"
+        />
       </div>
     </div>
 
-    <div className="bg-surface py-10 lg:py-14">
+    <div className="relative bg-[var(--dune)] pb-28 text-center sm:pb-36 lg:pb-44">
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90V400H0Z" fill="var(--dune-ombre)" opacity=".5" />
+        <path d="M0 260C300 170 520 330 820 310S1260 210 1440 250V400H0Z" fill="#cf8b22" opacity=".38" />
+      </svg>
+      <div className="conteneur relative">
+        <h1 className="hero-entree text-[clamp(1.9rem,9.6vw,5.5rem)] font-black uppercase leading-[1.02] tracking-[-0.02em] text-encre" style={retard(0.25)}>
+          Alliance Judo<br />
+          <span>Bassin Biterrois</span>
+        </h1>
+        <p className="hero-entree mt-3 text-[19px] font-medium text-encre lg:mt-4 lg:text-2xl" style={retard(0.35)}>
+          Le judo pour tous, dès 3 ans.
+        </p>
+        <div className="hero-entree mt-5 flex justify-center gap-2.5 sm:gap-4 lg:mt-7" style={retard(0.45)}>
+          <a href="/planning" className="btn btn-encre px-5 sm:px-8">
+            <Calendar size={20} aria-hidden="true" className="hidden min-[360px]:block" />
+            Voir le planning
+          </a>
+          <a href="/inscription" className="btn btn-blanc px-5 sm:px-8">
+            S'inscrire
+          </a>
+        </div>
+        <a href="/le-club" className="hero-entree lien mt-2.5 max-[359px]:text-[14.5px] !decoration-[rgb(17_24_39/0.4)] hover:!text-encre lg:mt-4" style={retard(0.55)}>
+          → Découvrir nos valeurs et notre équipe
+        </a>
+      </div>
+    </div>
+
+    <div className="relative bg-surface pb-20 pt-6 sm:pb-28 lg:pb-40 lg:pt-8">
+      <Vague className="text-surface" />
       <div className="conteneur">
-        <ul className="mb-7 grid grid-cols-2 gap-x-6 gap-y-3 text-[15px] font-bold leading-tight text-encre sm:flex sm:flex-wrap sm:gap-x-10">
-          <li className="flex items-center gap-2.5">
-            <img src="/img/Logo.png" alt="AJBB" width={749} height={410} className="h-5 w-auto" />
+        <ul className="mx-auto grid max-w-sm grid-cols-2 gap-x-4 gap-y-7 text-center text-base font-bold leading-tight text-encre sm:max-w-4xl sm:grid-cols-4">
+          <li className="flex flex-col items-center gap-3">
+            <span className="pastille">
+              <img src="/img/Logo.png" alt="AJBB" width={749} height={410} className="h-6 w-auto" />
+            </span>
             Club de Judo
           </li>
           {reperes.map(({ icone, label }) => (
-            <li key={label} className="flex items-center gap-2.5 [&>svg]:shrink-0 [&>svg]:text-or-fonce">
-              {icone}
+            <li key={label} className="flex flex-col items-center gap-3">
+              <span className="pastille">{icone}</span>
               {label}
             </li>
           ))}
         </ul>
-        <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr] md:gap-10 [&_svg]:mt-1 [&_svg]:shrink-0 [&_svg]:text-or-fonce">
-          <p>
+        <div className="mx-auto mt-10 max-w-3xl space-y-4 text-center lg:mt-14">
+          <p className="text-xl font-medium leading-relaxed text-encre lg:text-2xl lg:leading-relaxed">
             Rejoignez l'Alliance Judo Bassin Biterrois ! Des cours de judo pour tous,
             dès 3 ans, dans une ambiance familiale et dynamique.
           </p>
-          <p className="flex gap-3">
-            <Medal size={20} aria-hidden="true" />
+          <p>
+            <Medal size={20} aria-hidden="true" className="mr-2 inline align-[-4px] text-or-fonce" />
             Cours accessibles dès 3 ans jusqu'à l'âge adulte, en loisir ou en compétition
           </p>
-          <p className="flex gap-3">
-            <MapPin size={20} aria-hidden="true" />
+          <p>
+            <MapPin size={20} aria-hidden="true" className="mr-2 inline align-[-4px] text-or-fonce" />
             Villeneuve-lès-Béziers, Sauvian et Thézan-lès-Béziers, près de Béziers
           </p>
         </div>

@@ -3,24 +3,26 @@ import { Image as ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { loadAlbums } from '../utils/albums';
 import TitreSection from './dojo/TitreSection';
+import Vague from './dojo/Vague';
 import Reveal from './dojo/Reveal';
 
 const albums = loadAlbums().slice(0, 4);
 
 const AlbumsRecents = () => (
   <section className="section bg-surface">
+    <Vague className="text-surface" />
     <div className="conteneur">
       <TitreSection titre="Photos & Actualités" intro="Revivez les meilleurs moments du club en images">
-        <Link to="/photos" className="btn btn-contour self-start lg:self-auto">
+        <Link to="/photos" className="btn btn-doux self-start lg:self-auto">
           Photos & Actualités
         </Link>
       </TitreSection>
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
         {albums.map((album, index) => (
-          <Reveal key={album.id} rang={index}>
+          <Reveal key={album.id} rang={index} className={index % 2 ? 'mt-8 lg:mt-14' : ''}>
             <Link to="/photos" className="zoom group block">
-              <div className="aspect-[4/5] overflow-hidden rounded bg-encre">
+              <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
                 {/* Vignette légère si elle existe, sinon la photo d'origine de l'album */}
                 <img
                   src={`/img/covers/${album.id}.webp`}

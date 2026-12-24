@@ -1,5 +1,6 @@
 import React from 'react';
 import { Facebook, Instagram } from 'lucide-react';
+import Vague from './Vague';
 import LogosPartenaires from './LogosPartenaires';
 import DevenirPartenaire from './DevenirPartenaire';
 
@@ -40,9 +41,10 @@ const reseaux = [
 ];
 
 const PiedDePage = () => (
-  <footer className="sur-encre bg-encre text-gray-300">
-    <div className="conteneur py-14 lg:py-20">
-      <div className="mb-12 grid gap-6 border-b border-gray-700 pb-12 lg:grid-cols-[1fr_auto] lg:items-center">
+  <footer className="sur-encre relative bg-encre text-gray-300">
+    <Vague forme={1} className="text-encre" lisere="var(--dune)" />
+    <div className="conteneur pb-14 pt-6 lg:pb-20 lg:pt-10">
+      <div className="mb-12 grid gap-6 border-b border-white/10 pb-12 lg:grid-cols-[1fr_auto] lg:items-center">
         <div>
           <h3 className="text-2xl font-black text-white">Nos partenaires</h3>
           <p className="mt-1">Ils nous soutiennent dans notre mission</p>
@@ -83,7 +85,7 @@ const PiedDePage = () => (
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={nom}
-                className="flex h-11 w-11 items-center justify-center rounded border border-gray-600 text-white transition-colors duration-200 hover:border-or hover:bg-or hover:text-encre"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-300 hover:bg-or hover:text-encre"
               >
                 {icone}
               </a>
@@ -92,7 +94,7 @@ const PiedDePage = () => (
         </div>
       </div>
 
-      <p className="mt-12 border-t border-gray-700 pt-8 text-[15px]">
+      <p className="mt-12 border-t border-white/10 pt-8 text-[15px]">
         &copy; {new Date().getFullYear()} Alliance Judo Bassin Biterrois. Tous droits réservés.
         {' '}·{' '}
         <a href="/mentions-legales" className="inline-block py-2.5 underline underline-offset-4 transition-colors duration-200 hover:text-white">

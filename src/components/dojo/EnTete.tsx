@@ -37,7 +37,7 @@ const EnTete = () => {
     setGroupeOuvert(null);
   };
 
-  // Filet sous l'en-tête et repérage de la section « Nos lieux » sur l'accueil.
+  // Fond de l'en-tête et repérage de la section « Nos lieux » sur l'accueil.
   useEffect(() => {
     const auDefilement = () => {
       setDefile(window.scrollY > 8);
@@ -119,10 +119,10 @@ const EnTete = () => {
         <div
           id={`sous-menu-${cle}`}
           hidden={!ouvert}
-          className="menu-mobile py-2 lg:absolute lg:left-0 lg:top-full lg:mt-3 lg:min-w-[220px] lg:rounded lg:border lg:border-bordure lg:bg-surface"
+          className="menu-mobile py-2 lg:absolute lg:left-0 lg:top-full lg:mt-3 lg:min-w-[220px] lg:overflow-hidden lg:rounded-3xl lg:bg-surface lg:px-2 lg:shadow-[var(--ombre-survol)]"
         >
           {items.map(({ label: libelle, to }) => {
-            const classe = `flex min-h-[48px] items-center px-4 text-[17px] transition-colors duration-200 hover:bg-papier hover:text-or-fonce lg:min-h-[44px] lg:text-base ${
+            const classe = `flex min-h-[48px] items-center rounded-2xl px-4 text-[17px] transition-colors duration-200 hover:bg-papier hover:text-or-fonce lg:min-h-[44px] lg:text-base ${
               estActif(to) ? 'font-bold text-or-fonce' : 'text-encre'
             }`;
             return to.startsWith('/#') ? (
@@ -143,11 +143,11 @@ const EnTete = () => {
   return (
     <header
       ref={enTeteRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-papier transition-colors duration-300 ${
-        defile || menuOuvert ? 'border-bordure' : 'border-transparent'
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 before:absolute before:inset-0 before:-z-10 before:transition-opacity before:duration-500 ${
+        menuOuvert ? 'before:bg-papier' : 'before:bg-[rgb(254_252_232/0.86)] before:shadow-[0_12px_40px_-24px_rgb(122_74_20/0.5)] before:backdrop-blur-md'
+      } ${defile || menuOuvert ? 'before:opacity-100' : 'before:opacity-0'}`}
     >
-      <nav className="conteneur flex h-[calc(var(--hauteur-entete)-1px)] items-center justify-between">
+      <nav className="conteneur flex h-[var(--hauteur-entete)] items-center justify-between">
         <div className="flex items-center gap-2.5 text-xl font-black text-or-fonce">
           <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className="h-8 w-auto lg:h-10" />
           <span className="max-[339px]:sr-only">AJBB</span>

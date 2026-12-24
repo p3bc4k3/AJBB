@@ -3,7 +3,8 @@ import { Navigation } from 'lucide-react';
 import Lightbox from './Lightbox';
 import TitreSection from './dojo/TitreSection';
 import Reveal from './dojo/Reveal';
-import Tatami from './dojo/Tatami';
+import Vague from './dojo/Vague';
+import { VueIllustree } from './dojo/Pagode';
 
 // Délai (ms) avant agrandissement : survol prolongé à la souris ou appui
 // long au doigt sur mobile.
@@ -74,15 +75,16 @@ const Locations = () => {
   return (
     <>
     <section id="lieux" className="section bg-surface">
+      <Vague className="text-surface" />
       <div className="conteneur">
         <TitreSection titre="Nos lieux d'entraînement" intro="Trois dojos pour vous accueillir" />
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-7 lg:grid-cols-3">
           {locations.map((location, index) => (
             <Reveal key={location.name} rang={index}>
               <div className="carte flex h-full flex-col overflow-hidden">
                 {location.photos ? (
-                  <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-[3px] bg-encre">
+                  <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-1.5 bg-surface">
                     {location.photos.map((photo, photoIndex) => (
                       <button
                         key={photo.src}
@@ -106,7 +108,7 @@ const Locations = () => {
                     ))}
                   </div>
                 ) : (
-                  <Tatami />
+                  <VueIllustree miroir={index > 0} />
                 )}
 
                 <div className="flex grow flex-col items-start p-6 lg:p-8">
