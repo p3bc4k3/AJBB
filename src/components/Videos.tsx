@@ -62,10 +62,10 @@ const Videos = () => {
       {tiktokVideos.length > 0 && (
         <div>
           <div className="flex items-center justify-center gap-2 mb-8">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" className="text-gray-900">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" className="text-or-fonce">
               <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.16 8.16 0 0 0 4.77 1.52V6.82a4.85 4.85 0 0 1-1.01-.13z" />
             </svg>
-            <h3 className="text-xl font-bold text-gray-900">TikTok</h3>
+            <h3 className="titre-carte">TikTok</h3>
           </div>
           <div className="flex flex-wrap justify-center gap-8">
             {tiktokVideos.map((video) => (
@@ -86,8 +86,8 @@ const Videos = () => {
       {instagramVideos.length > 0 && (
         <div>
           <div className="flex items-center justify-center gap-2 mb-8">
-            <Instagram size={22} className="text-gray-900" />
-            <h3 className="text-xl font-bold text-gray-900">Instagram</h3>
+            <Instagram size={22} className="text-or-fonce" />
+            <h3 className="titre-carte">Instagram</h3>
           </div>
           <div className="flex flex-wrap justify-center gap-8">
             {instagramVideos.map((video) => (
@@ -106,12 +106,12 @@ const Videos = () => {
       {facebookPosts.length > 0 && (
         <div>
           <div className="flex items-center justify-center gap-2 mb-8">
-            <Facebook size={22} className="text-gray-900" />
-            <h3 className="text-xl font-bold text-gray-900">Facebook</h3>
+            <Facebook size={22} className="text-or-fonce" />
+            <h3 className="titre-carte">Facebook</h3>
           </div>
           <div className="flex flex-wrap justify-center gap-8">
             {facebookPosts.map((post) => (
-              <div key={post.url} className="w-full max-w-[500px] overflow-hidden rounded-lg shadow-lg">
+              <div key={post.url} className="w-full max-w-[500px] overflow-hidden rounded-[28px] shadow-[var(--ombre)]">
                 <iframe
                   src={`https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(post.url)}&show_text=true&width=500`}
                   width="500"

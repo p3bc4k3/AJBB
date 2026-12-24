@@ -1,22 +1,13 @@
 import React from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import PageDojo from '../components/dojo/PageDojo';
 import PlanningComponent from '../components/Planning';
-import CtaBanner from '../components/CtaBanner';
+import AppelInscription from '../components/AppelInscription';
 
-const Planning = () => {
-  return (
-    <div className="min-h-screen">
-      <Header />
-      <main className="pt-20">
-        <PlanningComponent />
-        <div className="max-w-6xl mx-auto px-5">
-          <CtaBanner />
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
-};
+const Planning = () => (
+  <PageDojo>
+    <PlanningComponent />
+    <AppelInscription fond="bg-papier" />
+  </PageDojo>
+);
 
 export default Planning;

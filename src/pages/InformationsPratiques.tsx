@@ -1,421 +1,273 @@
 import React from 'react';
-import { Users, Shirt, Clock, Phone, Mail, Lightbulb, Download, ExternalLink } from 'lucide-react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import { sponsors } from '../data/sponsors';
+import { Baby, Clock, Droplets, Info, Lightbulb, Mail, MapPin, Phone, Smile, Trophy } from 'lucide-react';
+import PageDojo from '../components/dojo/PageDojo';
+import Banniere from '../components/dojo/Banniere';
+import DroitImage from '../components/dojo/DroitImage';
+import { IconeCeinture, IconeJudogi, IconeZori } from '../components/dojo/Icones';
+import Note from '../components/dojo/Note';
+import Reveal from '../components/dojo/Reveal';
+import TitreSection from '../components/dojo/TitreSection';
+import Vague from '../components/dojo/Vague';
+import Sponsors from '../components/Sponsors';
+import { enseignants } from '../data/club';
 
-const InformationsPratiques = () => {
+const MAILTO =
+  'mailto:alliancejudobassinbiterrois@gmail.com?subject=Contact depuis le site AJBB - Informations pratiques&body=Bonjour,%0D%0A%0D%0AJe souhaite obtenir des informations pratiques sur le club de judo AJBB.%0D%0A%0D%0ACordialement';
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
+const categories = [
+  {
+    nom: 'Baby',
+    icone: <Baby size={28} aria-hidden="true" />,
+    couleur: '#f59e0b',
+    naissance: 'Nés en 2021-2022',
+    precision: 'Nés en 2023 acceptés selon capacités, à partir de 3 ans',
+    description: 'Éveil corporel et motricité',
+    details: [['Durée', '45 minutes'], ['Objectif', 'Développement psychomoteur']],
+    groupes: 'Baby Judo',
+  },
+  {
+    nom: 'Enfants',
+    icone: <Smile size={28} aria-hidden="true" />,
+    couleur: '#10b981',
+    naissance: 'Nés de 2015 à 2020',
+    description: 'Apprentissage des techniques, confiance en soi et esprit sportif',
+    details: [['Durée', '1 heure']],
+    groupes: 'Mini-poussins · Pré-poussins · Poussins · Benjamins',
+  },
+  {
+    nom: 'Ados & Adultes',
+    icone: <Trophy size={28} aria-hidden="true" />,
+    couleur: '#dc2626',
+    naissance: 'Nés en 2014 et avant',
+    description: 'Technique, loisirs et préparation aux compétitions pour les volontaires',
+    details: [['Durée', '1h30']],
+    groupes: 'Minimes · Cadets · Juniors · Séniors · Vétérans',
+  },
+];
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-5 py-12 pt-32">
-        {/* Page Title */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-black mb-4 text-gray-900">Informations pratiques</h1>
-          <p className="text-lg text-gray-600">Tout ce qu'il faut savoir pour pratiquer le judo à l'AJBB</p>
+const equipements = [
+  {
+    nom: 'Judogi (Kimono)',
+    icone: <IconeJudogi />,
+    description: 'Tenue officielle obligatoire',
+    details: [['Couleur', 'Blanc uniquement']],
+    mention: 'Disponible avec nos partenaires',
+  },
+  {
+    nom: 'Ceinture',
+    icone: <IconeCeinture />,
+    description: "Ceinture blanche pour l'entraînement",
+    details: [['Entraînement', 'Ceinture blanche obligatoire'], ['Manifestations', 'Ceinture de grade']],
+  },
+  {
+    nom: 'Zori (Sandales)',
+    icone: <IconeZori />,
+    description: "Obligatoires pour l'hygiène",
+    details: [['Usage', 'Hors tatami uniquement'], ['Hygiène', 'Obligatoires']],
+    mention: 'Obligatoires',
+  },
+  {
+    nom: "Bouteille d'eau",
+    icone: <Droplets size={28} aria-hidden="true" />,
+    description: "Indispensable pour l'hydratation",
+    details: [['Usage', 'À chaque entraînement'], ['Conseil', "Marquée au nom de l'enfant"]],
+    mention: 'Obligatoire',
+  },
+];
+
+const conseils = [
+  {
+    titre: 'Pour les débutants :',
+    points: [
+      'Commencer avec un survêtement pour les premiers cours',
+      "Attendre la fin des séances d'essais avant d'acheter le kimono",
+      "Vérifier la motivation avant l'investissement",
+    ],
+  },
+  {
+    titre: 'Entretien du matériel :',
+    points: [
+      'Laver le judogi à 30° maximum après chaque utilisation',
+      "Séchage à l'air libre (éviter le sèche-linge)",
+      'Ranger proprement dans un sac de sport',
+    ],
+  },
+];
+
+const horaires = [
+  {
+    dojo: 'Villeneuve-lès-Béziers',
+    creneaux: ['Mardi : 18h00 - 20h30', 'Jeudi : 18h00 - 20h30', 'Vendredi : 19h30 - 21h00', 'Samedi : 10h30 - 12h15'],
+  },
+  { dojo: 'Thézan-lès-Béziers', creneaux: ['Lundi : 17h30 - 18h30', 'Samedi : 09h00 - 09h45'] },
+  { dojo: 'Sauvian', creneaux: ['Vendredi : 18h30 - 19h30'] },
+];
+
+const Details = ({ lignes }: { lignes: string[][] }) => (
+  <div className="mt-3 space-y-1 text-base">
+    {lignes.map(([cle, valeur]) => (
+      <p key={cle}>
+        <strong className="text-encre">{cle} :</strong> {valeur}
+      </p>
+    ))}
+  </div>
+);
+
+const InformationsPratiques = () => (
+  <PageDojo>
+    <Banniere
+      titre="Informations pratiques"
+      intro="Tout ce qu'il faut savoir pour pratiquer le judo à l'AJBB"
+      decor="pont"
+    />
+
+    <section className="section">
+      <Vague forme={1} className="text-papier" />
+      <div className="conteneur">
+        <TitreSection titre="Catégories d'âge" />
+        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+          {categories.map(({ nom, icone, couleur, naissance, precision, description, details, groupes }, index) => (
+            <Reveal key={nom} rang={index * 1.5} effet="grandit">
+              <div className="carte flex h-full flex-col overflow-hidden p-8">
+                <span
+                  aria-hidden="true"
+                  className="galet absolute -right-10 -top-12 h-32 w-36 opacity-20"
+                  style={{ backgroundColor: couleur }}
+                />
+                <span className="pastille mb-5">{icone}</span>
+                <h3 className="titre-carte">{nom}</h3>
+                <p className="font-bold text-encre">{naissance}</p>
+                {precision && <p className="text-base">{precision}</p>}
+                <p className="mt-3">{description}</p>
+                <Details lignes={details} />
+                <div className="mt-auto pt-6 text-base">
+                  <p className="font-bold text-encre">Groupes fédéraux :</p>
+                  <p>{groupes}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
         </div>
+      </div>
+    </section>
 
-        {/* Age Categories Section */}
-        <section className="mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center">
-                <Users className="w-6 h-6 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900">Catégories d'âge</h2>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-6">
-              {/* Baby */}
-              <div className="p-6 bg-orange-50 rounded-xl border-l-4 border-orange-500">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-2xl">👶</span>
-                  <h3 className="text-xl font-bold text-orange-900">Baby</h3>
-                </div>
-                <p className="text-orange-800 font-semibold mb-1">Nés en 2021-2022</p>
-                <p className="text-xs text-orange-600 italic mb-3">Nés en 2023 acceptés selon capacités, à partir de 3 ans</p>
-                <p className="text-sm text-orange-700 mb-4">Éveil corporel et motricité</p>
-                <div className="text-sm text-orange-600 space-y-1 mb-3">
-                  <p><strong>Durée :</strong> 45 minutes</p>
-                  <p><strong>Objectif :</strong> Développement psychomoteur</p>
-                </div>
-                <div className="pt-3 border-t border-orange-200">
-                  <p className="text-xs font-semibold text-orange-700 mb-1">Groupes fédéraux :</p>
-                  <p className="text-xs text-orange-600">Baby Judo</p>
-                </div>
-              </div>
-
-              {/* Enfants */}
-              <div className="p-6 bg-green-50 rounded-xl border-l-4 border-green-500">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-2xl">🥋</span>
-                  <h3 className="text-xl font-bold text-green-900">Enfants</h3>
-                </div>
-                <p className="text-green-800 font-semibold mb-2">Nés de 2015 à 2020</p>
-                <p className="text-sm text-green-700 mb-4">Apprentissage des techniques, confiance en soi et esprit sportif</p>
-                <div className="text-sm text-green-600 mb-3">
-                  <p><strong>Durée :</strong> 1 heure</p>
-                </div>
-                <div className="pt-3 border-t border-green-200">
-                  <p className="text-xs font-semibold text-green-700 mb-1">Groupes fédéraux :</p>
-                  <p className="text-xs text-green-600">Mini-poussins · Pré-poussins · Poussins · Benjamins</p>
-                </div>
-              </div>
-
-              {/* Ados & Adultes */}
-              <div className="p-6 bg-red-50 rounded-xl border-l-4 border-red-500">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-2xl">🏆</span>
-                  <h3 className="text-xl font-bold text-red-900">Ados & Adultes</h3>
-                </div>
-                <p className="text-red-800 font-semibold mb-2">Nés en 2014 et avant</p>
-                <p className="text-sm text-red-700 mb-4">Technique, loisirs et préparation aux compétitions pour les volontaires</p>
-                <div className="text-sm text-red-600 mb-3">
-                  <p><strong>Durée :</strong> 1h30</p>
-                </div>
-                <div className="pt-3 border-t border-red-200">
-                  <p className="text-xs font-semibold text-red-700 mb-1">Groupes fédéraux :</p>
-                  <p className="text-xs text-red-600">Minimes · Cadets · Juniors · Séniors · Vétérans</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Equipment Section */}
-        <section className="mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center">
-                <Shirt className="w-6 h-6 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900">Équipements nécessaires</h2>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* Judogi */}
-              <div className="text-center p-6 bg-gray-50 rounded-xl">
-                <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🥋</span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Judogi (Kimono)</h3>
-                <p className="text-sm text-gray-600 mb-3">Tenue officielle obligatoire</p>
-                <div className="space-y-2 text-sm">
-                  <p><strong>Couleur :</strong> Blanc uniquement</p>
-                </div>
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                  <p className="text-xs text-blue-800">💡 Disponible avec nos partenaires</p>
-                </div>
-              </div>
-
-              {/* Ceinture */}
-              <div className="text-center p-6 bg-gray-50 rounded-xl">
-                <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🎗️</span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Ceinture</h3>
-                <p className="text-sm text-gray-600 mb-3">Ceinture blanche pour l'entraînement</p>
-                <div className="space-y-2 text-sm">
-                  <p><strong>Entraînement :</strong> Ceinture blanche obligatoire</p>
-                  <p><strong>Manifestations :</strong> Ceinture de grade</p>
-                </div>
-              </div>
-
-              {/* Zori */}
-              <div className="text-center p-6 bg-gray-50 rounded-xl">
-                <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🩴</span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Zori (Sandales)</h3>
-                <p className="text-sm text-gray-600 mb-3">Obligatoires pour l'hygiène</p>
-                <div className="space-y-2 text-sm">
-                  <p><strong>Usage :</strong> Hors tatami uniquement</p>
-                  <p><strong>Hygiène :</strong> Obligatoires</p>
-                </div>
-                <div className="mt-4 p-3 bg-orange-50 rounded-lg">
-                  <p className="text-xs text-orange-800">✅ Obligatoires</p>
-                </div>
-              </div>
-
-              {/* Bouteille d'eau */}
-              <div className="text-center p-6 bg-gray-50 rounded-xl">
-                <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">💧</span>
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Bouteille d'eau</h3>
-                <p className="text-sm text-gray-600 mb-3">Indispensable pour l'hydratation</p>
-                <div className="space-y-2 text-sm">
-                  <p><strong>Usage :</strong> À chaque entraînement</p>
-                  <p><strong>Conseil :</strong> Marquée au nom de l'enfant</p>
-                </div>
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                  <p className="text-xs text-blue-800">💡 Obligatoire</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tips Section */}
-            <div className="mt-8 p-6 bg-yellow-50 rounded-xl border-l-4 border-yellow-600">
-              <h4 className="font-bold text-yellow-900 mb-3 flex items-center gap-2">
-                <Lightbulb className="w-5 h-5" />
-                Conseils pour débuter
-              </h4>
-              <div className="grid md:grid-cols-2 gap-4 text-sm text-yellow-800">
-                <div>
-                  <p className="mb-2"><strong>Pour les débutants :</strong></p>
-                  <ul className="space-y-1 list-disc list-inside">
-                    <li>Commencer avec un survêtement pour les premiers cours</li>
-                    <li>Attendre la fin des séances d'essais avant d'acheter le kimono</li>
-                    <li>Vérifier la motivation avant l'investissement</li>
-                  </ul>
-                </div>
-                <div>
-                  <p className="mb-2"><strong>Entretien du matériel :</strong></p>
-                  <ul className="space-y-1 list-disc list-inside">
-                    <li>Laver le judogi à 30° maximum après chaque utilisation</li>
-                    <li>Séchage à l'air libre (éviter le sèche-linge)</li>
-                    <li>Ranger proprement dans un sac de sport</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Image Rights Authorization Section */}
-        <section className="mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center">
-                <span className="text-white text-xl">📸</span>
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                Autorisation droit à l'image{' '}
-                <span className="text-base font-normal text-gray-500">(spécifique réseaux sociaux)</span>
-              </h2>
-            </div>
-            <p className="text-gray-600 mb-6">
-              Dans le cadre de nos publications sur les réseaux sociaux, merci de compléter et de nous retourner l'autorisation droit à l'image.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="https://drive.google.com/file/d/1XU1zho_r0yfQkuUz74zt6IRtTpMQiec7/view"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-yellow-600 text-white font-semibold rounded-lg hover:bg-black transition-all duration-300 transform hover:-translate-y-1"
-              >
-                <Download className="w-5 h-5" />
-                Télécharger l'autorisation (PDF)
-              </a>
-              <a
-                href="https://forms.gle/K9BencjPaYP1KWf77"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-yellow-600 text-yellow-600 font-semibold rounded-lg hover:bg-yellow-600 hover:text-white transition-all duration-300 transform hover:-translate-y-1"
-              >
-                <ExternalLink className="w-5 h-5" />
-                Déposer le formulaire signé
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Additional Information */}
-        <section>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Schedule */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">Horaires des dojos</h3>
-              </div>
-
-              <div className="space-y-4">
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Villeneuve-lès-Béziers</h4>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>Mardi : 18h00 - 20h30</p>
-                    <p>Jeudi : 18h00 - 20h30</p>
-                    <p>Vendredi : 19h30 - 21h00</p>
-                    <p>Samedi : 10h30 - 12h15</p>
-                  </div>
-                </div>
-
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Thézan-lès-Béziers</h4>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>Lundi : 17h30 - 18h30</p>
-                    <p>Samedi : 09h00 - 09h45</p>
-                  </div>
-                </div>
-
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Sauvian</h4>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p>Vendredi : 18h30 - 19h30</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Contact */}
-            <div className="bg-white rounded-2xl p-8 shadow-lg">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center">
-                  <Phone className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">Nous contacter</h3>
-              </div>
-
-              <div className="space-y-4">
-                {/* Jean */}
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-1">Jean</h4>
-                      <p className="text-gray-600">Enseignant</p>
-                    </div>
-                    <a
-                      href="tel:0645880184"
-                      className="px-3 py-2 bg-yellow-600 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-200"
-                    >
-                      06 45 88 01 84
-                    </a>
-                  </div>
-                </div>
-
-                {/* Lucie */}
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-1">Lucie</h4>
-                      <p className="text-gray-600">Enseignante</p>
-                    </div>
-                    <a
-                      href="tel:0699550104"
-                      className="px-3 py-2 bg-yellow-600 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-200"
-                    >
-                      06 99 55 01 04
-                    </a>
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">Email</h4>
-                  <div className="flex items-center gap-2">
-                    <p className="text-gray-600 text-sm break-all">alliancejudobassinbiterrois@gmail.com</p>
-                    <button
-                      onClick={() => window.location.href = 'mailto:alliancejudobassinbiterrois@gmail.com?subject=Contact depuis le site AJBB - Informations pratiques&body=Bonjour,%0D%0A%0D%0AJe souhaite obtenir des informations pratiques sur le club de judo AJBB.%0D%0A%0D%0ACordialement'}
-                      className="px-3 py-1 bg-yellow-600 text-white text-xs rounded hover:bg-black transition-colors duration-200"
-                    >
-                      Écrire
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                <p className="text-sm text-blue-800">
-                  <strong>📍 Rendez-vous :</strong> Venez nous rencontrer directement sur les lieux d'entraînement 
-                  pour découvrir notre club et poser vos questions !
+    <section className="section bg-surface">
+      <Vague className="text-surface" />
+      <div className="conteneur">
+        <TitreSection titre="Équipements nécessaires" />
+        <Reveal className="suite grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {equipements.map(({ nom, icone, description, details, mention }) => (
+            <div key={nom} className="flex flex-col items-start">
+              <span className="pastille mb-5 lg:h-20 lg:w-20">{icone}</span>
+              <h3 className="titre-carte">{nom}</h3>
+              <p>{description}</p>
+              <Details lignes={details} />
+              {mention && (
+                <p className="mt-4 flex items-center gap-2 rounded-full bg-[var(--creme)] px-4 py-1.5 text-[15px] font-medium text-encre">
+                  <Info size={16} aria-hidden="true" className="shrink-0" />
+                  {mention}
                 </p>
+              )}
+            </div>
+          ))}
+        </Reveal>
+
+        <Note icone={<Lightbulb size={26} aria-hidden="true" />} className="mt-14 lg:mt-20">
+          <h4 className="titre-carte mb-4">Conseils pour débuter</h4>
+          <div className="grid gap-7 md:grid-cols-2 md:gap-12">
+            {conseils.map(({ titre, points }) => (
+              <div key={titre}>
+                <p className="mb-2 font-bold text-encre">{titre}</p>
+                <ul className="list-disc space-y-1.5 pl-5 marker:text-or">
+                  {points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Note>
+        <div className="mt-8">
+          <DroitImage />
+        </div>
+      </div>
+    </section>
+
+    <section className="section">
+      <Vague forme={1} className="text-papier" />
+      <div className="conteneur grid items-start gap-7 lg:grid-cols-2">
+        <Reveal effet="gauche">
+          <div className="carte p-7 sm:p-10">
+            <div className="mb-7 flex items-center gap-5">
+              <span className="pastille shrink-0">
+                <Clock size={26} aria-hidden="true" />
+              </span>
+              <h3 className="titre-carte">Horaires des dojos</h3>
+            </div>
+            <div className="space-y-6">
+              {horaires.map(({ dojo, creneaux }) => (
+                <div key={dojo}>
+                  <h4 className="mb-2 text-lg font-bold text-encre">{dojo}</h4>
+                  <div className="space-y-1.5">
+                    {creneaux.map((creneau) => (
+                      <p key={creneau} className="ligne bg-papier !py-2.5 tabular-nums text-encre">{creneau}</p>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal effet="droite">
+          <div className="carte p-7 sm:p-10">
+            <div className="mb-7 flex items-center gap-5">
+              <span className="pastille shrink-0">
+                <Phone size={26} aria-hidden="true" />
+              </span>
+              <h3 className="titre-carte">Nous contacter</h3>
+            </div>
+            <div className="space-y-7">
+              {enseignants.map(({ nom, role, tel, affichage }) => (
+                <div key={nom} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+                  <div>
+                    <h4 className="text-lg font-bold text-encre">{nom}</h4>
+                    <p>{role}</p>
+                  </div>
+                  <a href={`tel:${tel}`} className="btn min-h-[46px] px-6">{affichage}</a>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+                <div className="min-w-0">
+                  <h4 className="text-lg font-bold text-encre">Email</h4>
+                  <p className="text-base [overflow-wrap:anywhere]">alliancejudobassinbiterrois@gmail.com</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.href = MAILTO;
+                  }}
+                  className="btn min-h-[46px] px-6"
+                >
+                  <Mail size={18} aria-hidden="true" />
+                  Écrire
+                </button>
               </div>
             </div>
-          </div>
-        </section>
-      </main>
-
-      {/* Partners Section */}
-      <section className="py-16 bg-white border-t border-gray-200">
-        <div className="max-w-6xl mx-auto px-5">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-black mb-4 text-gray-900">Nos partenaires</h2>
-            <p className="text-lg text-gray-600">Ils nous soutiennent dans notre mission</p>
-          </div>
-
-          <div className="overflow-hidden">
-            <div className="flex animate-scroll space-x-8">
-              {sponsors.map((sponsor, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-center min-w-[150px] h-20 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <img
-                    src={sponsor.logo}
-                    alt={sponsor.name}
-                    className="max-h-16 max-w-full object-contain filter grayscale hover:grayscale-0 transition-all duration-300"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `<div class="text-gray-500 text-sm">${sponsor.name}</div>`;
-                      }
-                    }}
-                  />
-                </div>
-              ))}
-              {/* Duplication pour effet continu */}
-              {sponsors.map((sponsor, index) => (
-                <div
-                  key={`duplicate-${index}`}
-                  className="flex items-center justify-center min-w-[150px] h-20 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <img
-                    src={sponsor.logo}
-                    alt={sponsor.name}
-                    className="max-h-16 max-w-full object-contain filter grayscale hover:grayscale-0 transition-all duration-300"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent) {
-                        parent.innerHTML = `<div class="text-gray-500 text-sm">${sponsor.name}</div>`;
-                      }
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-8 text-center">
-            <p className="text-gray-600 text-sm">
-              Vous souhaitez devenir partenaire ? 
-              <button
-                onClick={() => window.location.href = 'mailto:alliancejudobassinbiterrois@gmail.com?subject=Demande de partenariat AJBB&body=Bonjour,%0D%0A%0D%0AJe souhaite obtenir des informations sur les possibilités de partenariat avec l\'Alliance Judo Bassin Biterrois.%0D%0A%0D%0ACordialement'}
-                className="text-yellow-600 hover:text-black font-medium ml-1 underline cursor-pointer"
-              >
-                Contactez-nous
-              </button>
+            <p className="mt-8 flex items-start gap-3 rounded-3xl bg-[var(--creme)] p-5">
+              <MapPin size={20} aria-hidden="true" className="mt-1 shrink-0 text-or-fonce" />
+              <span>
+                <strong className="text-encre">Rendez-vous :</strong> Venez nous rencontrer directement sur les lieux d'entraînement
+                pour découvrir notre club et poser vos questions !
+              </span>
             </p>
           </div>
-        </div>
-      </section>
+        </Reveal>
+      </div>
+    </section>
 
-      {/* Footer */}
-      <Footer />
-
-      <style jsx>{`
-        @keyframes scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-scroll {
-          animation: scroll 20s linear infinite;
-        }
-        .animate-scroll:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
-    </div>
-  );
-};
+    <Sponsors />
+  </PageDojo>
+);
 
 export default InformationsPratiques;

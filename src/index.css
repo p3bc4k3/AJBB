@@ -1,3 +1,927 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-900-normal.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  /* Couleurs du club */
+  --papier: #fefce8; /* fond principal */
+  --surface: #ffffff; /* fond secondaire, cartes */
+  --encre: #111827; /* titres, survols */
+  --texte: #4b5563; /* paragraphes */
+  --or: #ca8a04; /* décor uniquement : trop clair pour du petit texte */
+  --or-fonce: #a16207; /* boutons, liens */
+  --bordure: #f4e5ba; /* --or à 20 % sur --papier */
+
+  /* Dune du premier plan, sous le titre */
+  --dune: #e9af48;
+  --dune-ombre: #dc9b31;
+
+  --ombre: 0 24px 60px -28px rgb(122 74 20 / 0.32);
+  --ombre-survol: 0 34px 70px -28px rgb(122 74 20 / 0.45);
+
+  /* Surfaces, étiquettes et textes posés sur une couleur */
+  --nuit: #111827;
+  --sur-encre: #ffffff;
+  --sur-or: #ffffff;
+  --blanc: #ffffff;
+  --voile: rgb(254 252 232 / 0.86);
+  --creme: #fdf0c8;
+  --creme-vif: #fbe3a4;
+  --filet: #e6c27a;
+  --reflet: #fffaf0;
+  --lueur: rgb(243 197 102 / 0.28);
+  --vacances: #8f3d06;
+  --vacances-fond: #fdebd8;
+  --competition: #a51b1b;
+  --competition-fond: #fde8e6;
+  --stage: #1e40af;
+  --stage-fond: #e4ecfd;
+  --evenement: #7a4a08;
+
+  /* Paysages et dessins */
+  --ciel-bas: #fdeebf;
+  --ciel-cadre: #fdf3d6;
+  --soleil: #fbd98b;
+  --soleil-haut: #ffe3a0;
+  --soleil-bas: #f8c25c;
+  --halo: #ffe6a8;
+  --nuage: #fffdf4;
+  --colline-1: #fbe6b3;
+  --colline-1-bas: #fdf0cd;
+  --colline-2: #f6d183;
+  --colline-2-bas: #fae1a6;
+  --colline-3: #efc062;
+  --colline-3-bas: #f4cc7c;
+  --trait: #c8913a;
+  --trait-clair: #dcb26a;
+  --trait-dune: #9a6212;
+  --trait-soleil: #dca544;
+  --mur: #fff3d6;
+  --eau: #fff4d2;
+  --pierre: #fbe8bd;
+  --pierre-ombre: #f0d197;
+  --contour: #a5713a;
+  --contour-pagode: #8f5f30;
+  --fleche: #8f5f30;
+  --toit: #e2ab6b;
+  --toit-pagode: #93612f;
+  --tuile: #d9a95c;
+  --ouverture: #b98348;
+  --lumiere: #f3c566;
+  --tronc: #b98348;
+  --feuille: #b5ad5f;
+  --feuille-trait: #8b8540;
+
+  --hauteur-entete: 68px;
+  --sortie: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  :root {
+    --hauteur-entete: 80px;
+  }
+}
+
+/* Thème sombre : la nuit tombe sur le même paysage, fenêtres allumées.
+   Posé par index.html avant le premier affichage, puis par utils/theme.ts. */
+:root[data-mode='sombre'] {
+  color-scheme: dark;
+  --papier: #141a2c;
+  --surface: #1c2439;
+  --encre: #fdf6dd;
+  --texte: #c3c8d6;
+  --or-fonce: #f0c05a;
+  --bordure: #343c58;
+  --dune: #59431f;
+  --dune-ombre: #3f2e14;
+  --ombre: 0 24px 60px -28px rgb(0 0 0 / 0.75);
+  --ombre-survol: 0 34px 70px -28px rgb(0 0 0 / 0.9);
+  --nuit: #0b0f1b;
+  --sur-encre: #141a2c;
+  --sur-or: #1d1503;
+  --blanc: #3b4672;
+  --voile: rgb(20 26 44 / 0.86);
+  --creme: #29314c;
+  --creme-vif: #4b4227;
+  --filet: #7c6b43;
+  --reflet: #3a4468;
+  --lueur: rgb(243 197 102 / 0.14);
+  --vacances: #ffc291;
+  --vacances-fond: #4a3122;
+  --competition: #ffb3ab;
+  --competition-fond: #4c2529;
+  --stage: #b5ceff;
+  --stage-fond: #24345f;
+  --evenement: #f6d183;
+  --ciel-bas: #28325a;
+  --ciel-cadre: #28325a;
+  --soleil: #f4e2ae;
+  --soleil-haut: #fff4d3;
+  --soleil-bas: #ecd08c;
+  --halo: #59659a;
+  --nuage: #3c4672;
+  --colline-1: #313b61;
+  --colline-1-bas: #2b3456;
+  --colline-2: #3a4263;
+  --colline-2-bas: #343c5c;
+  --colline-3: #4a4553;
+  --colline-3-bas: #443f50;
+  --trait: #a98a52;
+  --trait-clair: #6d759b;
+  --trait-dune: #c89b4c;
+  --trait-soleil: #dcc689;
+  --mur: #c2b08c;
+  --eau: #4c5885;
+  --pierre: #ab9a7b;
+  --pierre-ombre: #86775d;
+  --contour: #4a3826;
+  --contour-pagode: #35240f;
+  --fleche: #b48c56;
+  --toit: #8d5d3c;
+  --toit-pagode: #6d4724;
+  --tuile: #b48c56;
+  --ouverture: #ffd67c;
+  --lumiere: #ffd67c;
+  --tronc: #76553a;
+  --feuille: #5d6b4b;
+  --feuille-trait: #8b9866;
+}
+
+@layer components {
+  /* Enveloppe des pages passées au nouveau design. */
+  .theme-dojo {
+    @apply min-h-screen bg-papier font-zen text-[17px] leading-[1.7] text-texte;
+  }
+  .theme-dojo :focus-visible {
+    outline: 3px solid var(--encre);
+    outline-offset: 3px;
+  }
+  .theme-dojo .sur-encre :focus-visible {
+    outline-color: var(--or);
+  }
+  .theme-dojo [id] {
+    scroll-margin-top: var(--hauteur-entete);
+  }
+
+  .theme-dojo ::selection {
+    background: #f3c566;
+    color: var(--nuit);
+  }
+  .theme-dojo .lucide {
+    stroke-width: 1.5;
+  }
+
+  .conteneur {
+    @apply mx-auto w-full max-w-[1240px] px-5;
+  }
+  /* Le bas laisse la place à la vague de la section suivante (voir Vague.tsx). */
+  .section {
+    @apply relative pb-24 pt-10 sm:pb-32 lg:pb-48 lg:pt-14;
+    overflow-x: clip;
+  }
+
+  .titre-section {
+    @apply text-[1.75rem] font-bold leading-[1.15] tracking-[-0.01em] text-encre lg:text-[2.5rem];
+    text-wrap: balance;
+  }
+  .titre-carte {
+    @apply text-xl font-bold leading-snug text-encre lg:text-[1.375rem];
+  }
+
+  .btn {
+    @apply relative inline-flex overflow-hidden min-h-[50px] items-center justify-center gap-2.5 rounded-full bg-or-fonce px-7 py-2 text-base font-bold leading-tight text-sur-or lg:text-[17px];
+    box-shadow: 0 12px 24px -14px rgb(122 74 20 / 0.7);
+    translate: var(--mx, 0) var(--my, 0);
+    transition: background-color 0.35s var(--sortie), color 0.35s var(--sortie), transform 0.35s var(--sortie), translate 0.35s var(--sortie), box-shadow 0.35s var(--sortie);
+  }
+  .onde {
+    @apply pointer-events-none absolute h-6 w-6 rounded-full bg-current;
+    margin: -12px;
+    animation: onde 0.75s ease-out forwards;
+  }
+  .btn:hover {
+    @apply bg-encre text-sur-encre;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 30px -14px rgb(122 74 20 / 0.75);
+  }
+  .btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.1s;
+  }
+  .btn > svg {
+    transition: transform 0.5s var(--sortie);
+  }
+  .btn:hover > svg {
+    transform: rotate(-8deg) scale(1.12);
+  }
+  .btn-encre {
+    @apply bg-encre text-sur-encre;
+  }
+  .btn-encre:hover {
+    @apply bg-[var(--blanc)] text-encre;
+  }
+  .btn-blanc {
+    @apply bg-[var(--blanc)] text-encre;
+  }
+  .btn-doux {
+    @apply bg-[var(--creme)] text-encre;
+    box-shadow: none;
+  }
+
+  /* Le trait se retire puis se redessine au survol. */
+  .lien {
+    @apply inline-flex min-h-[44px] items-center font-bold text-encre;
+    background: linear-gradient(var(--trait-lien, var(--or)), var(--trait-lien, var(--or))) no-repeat 0 calc(100% - 6px) / 100% 1px;
+    transition: color 0.3s;
+  }
+  .lien:hover {
+    @apply text-or-fonce;
+    animation: trait-lien 0.8s var(--sortie);
+  }
+
+  .carte {
+    @apply relative rounded-[28px] bg-surface lg:rounded-[36px];
+    box-shadow: var(--ombre);
+    transition: transform 0.5s var(--sortie), box-shadow 0.6s var(--sortie);
+  }
+  .carte::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0;
+    border-radius: inherit;
+    background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 50%), var(--lueur), transparent);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .carte:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+    box-shadow: var(--ombre-survol);
+  }
+  .carte:hover::after {
+    opacity: 1;
+  }
+  .pastille {
+    @apply flex h-16 w-16 items-center justify-center bg-[var(--creme)] text-or-fonce;
+    border-radius: 58% 42% 47% 53% / 48% 56% 44% 52%;
+    outline: 1px solid var(--filet);
+    outline-offset: 4px;
+  }
+  .pastille > svg {
+    transition: transform 0.6s var(--sortie);
+  }
+  :hover > .pastille > svg {
+    transform: scale(1.16) rotate(-6deg);
+  }
+  .champ {
+    @apply min-h-[50px] w-full rounded-full border border-[var(--filet)] bg-surface px-5 text-base text-encre;
+    transition: border-color 0.3s, box-shadow 0.4s var(--sortie);
+  }
+  .champ:hover {
+    border-color: var(--or);
+    box-shadow: 0 0 0 5px rgb(243 197 102 / 0.25);
+  }
+  /* Ligne d'une liste d'horaires ou d'événements. */
+  .ligne {
+    @apply relative rounded-3xl p-4 pl-5;
+    transition: transform 0.5s var(--sortie);
+  }
+  .ligne:hover {
+    transform: translateX(6px);
+  }
+
+  /* Résultats d'un filtre : ils arrivent l'un après l'autre à chaque changement. */
+  .arrivee > * {
+    animation: arrivee 0.75s var(--sortie) backwards;
+    animation-delay: calc(var(--i, 0) * 0.08s);
+  }
+  .mois-suivant {
+    animation: mois 0.6s var(--sortie);
+  }
+  .mois-precedent {
+    --sens: -1;
+    animation: mois 0.6s var(--sortie);
+  }
+  .soleil-attente {
+    stroke-dasharray: 0.3 0.7;
+    transform-origin: center;
+    animation: tourne 1.4s linear infinite;
+  }
+  .galet {
+    border-radius: 58% 42% 38% 62% / 52% 46% 54% 48%;
+    animation: galet 16s ease-in-out infinite alternate;
+  }
+
+  .zoom img {
+    transition: transform 1.1s var(--sortie), opacity 1s var(--sortie), filter 1s var(--sortie);
+  }
+  .zoom:hover img {
+    transform: scale(1.06);
+  }
+
+  /* Apparition au défilement : l'état masqué n'est posé que par le script
+     (voir Reveal.tsx), le contenu reste donc visible par défaut. */
+  .reveal-attente {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+  .reveal-attente[data-effet='gauche'] {
+    transform: translateX(-64px);
+  }
+  .reveal-attente[data-effet='droite'] {
+    transform: translateX(64px);
+  }
+  .reveal-attente[data-effet='grandit'] {
+    transform: translateY(70px) scale(0.86);
+  }
+  .reveal-visible {
+    transition: opacity 0.9s var(--sortie), transform 1.2s var(--sortie);
+    transition-delay: var(--retard, 0s);
+  }
+
+  /* Éléments d'une liste, l'un après l'autre. */
+  .arrivee > :nth-child(2),
+  .suite > :nth-child(2) { --i: 1; }
+  .arrivee > :nth-child(3),
+  .suite > :nth-child(3) { --i: 2; }
+  .arrivee > :nth-child(4),
+  .suite > :nth-child(4) { --i: 3; }
+  .arrivee > :nth-child(5),
+  .suite > :nth-child(5) { --i: 4; }
+  .arrivee > :nth-child(6),
+  .suite > :nth-child(6) { --i: 5; }
+  .arrivee > :nth-child(n + 7),
+  .suite > :nth-child(n + 7) { --i: 6; }
+  .reveal-attente .suite > *,
+  .reveal-attente.suite > * {
+    opacity: 0;
+    translate: 0 34px;
+  }
+  .reveal-visible .suite > *,
+  .reveal-visible.suite > * {
+    transition: opacity 0.7s var(--sortie), translate 0.9s var(--sortie);
+    transition-delay: calc(var(--retard, 0s) + 0.15s + var(--i, 0) * 0.11s);
+  }
+  .reveal-attente .pastille {
+    scale: 0;
+    rotate: -90deg;
+  }
+  .reveal-visible .pastille {
+    transition: scale 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.9s var(--sortie);
+    transition-delay: calc(0.2s + var(--i, 0) * 0.11s);
+  }
+  /* Les icônes se dessinent. */
+  .reveal-attente .pastille .lucide > * {
+    stroke-dasharray: 72;
+    stroke-dashoffset: 72;
+  }
+  .reveal-visible .pastille .lucide > * {
+    stroke-dasharray: 72;
+    transition: stroke-dashoffset 1.4s ease-out;
+    transition-delay: calc(0.5s + var(--i, 0) * 0.11s);
+  }
+
+  /* Titres, mot à mot (voir Mots.tsx), puis trait de pinceau. */
+  .mot {
+    @apply -mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-top;
+  }
+  .mot > span {
+    @apply inline-block;
+  }
+  .reveal-attente .mot > span {
+    transform: translateY(115%) rotate(5deg);
+  }
+  .reveal-visible .mot > span {
+    transition: transform 1s var(--sortie);
+    transition-delay: calc(0.1s + var(--i, 0) * 0.09s);
+  }
+  .titre-hero .mot > span {
+    animation: mot 1.1s var(--sortie) calc(0.3s + var(--i, 0) * 0.13s) backwards;
+  }
+  .trait-titre::after {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 3px;
+    margin-top: 14px;
+    border-radius: 99px 40% 60% 99px;
+    background: linear-gradient(90deg, var(--or), #f3c566);
+  }
+  .reveal-attente .trait-titre::after {
+    transform: scaleX(0);
+  }
+  .reveal-visible .trait-titre::after {
+    transform-origin: left;
+    transition: transform 1s var(--sortie) 0.55s;
+  }
+
+  /* Photos : cadre qui scintille, puis image qui se dévoile (voir Photo.tsx). */
+  .photo {
+    transition: opacity 1s var(--sortie), filter 1s var(--sortie), transform 1.1s var(--sortie);
+  }
+  .photo-attente {
+    opacity: 0;
+    filter: blur(14px);
+  }
+  :has(> .photo-attente) {
+    background: linear-gradient(100deg, var(--creme) 35%, var(--reflet) 50%, var(--creme) 65%) 0 0 / 250% 100%;
+    animation: scintille 1.3s linear infinite;
+  }
+
+  /* Ouverture du hero : le soleil se lève, les collines montent, Béziers et la
+     pagode se construisent, les judokas arrivent. */
+  .hero-entree {
+    animation: hero-entree 1s var(--sortie) backwards;
+    animation-delay: var(--retard, 0s);
+  }
+  .soleil-leve {
+    animation: soleil-leve 1.8s var(--sortie) backwards;
+  }
+  .colline {
+    animation: colline 1.4s var(--sortie) backwards;
+    animation-delay: var(--retard, 0s);
+  }
+  .scene .bati,
+  .scene .etage,
+  .scene .rang-vigne {
+    animation: bati 0.9s var(--sortie) backwards;
+    animation-delay: calc(0.5s + var(--i, 0) * 0.13s);
+  }
+  .scene .etage {
+    animation-name: etage;
+    animation-delay: calc(0.55s + var(--i, 0) * 0.15s);
+  }
+  .scene .rang-vigne {
+    animation-name: rang-vigne;
+    animation-duration: 1.2s;
+  }
+  .judokas {
+    animation: judokas 1.2s cubic-bezier(0.3, 1.35, 0.5, 1) 0.75s backwards;
+  }
+  /* Rien ne part tant que l'écran d'ouverture couvre la page. */
+  [data-rideau='couvert'] .scene *,
+  [data-rideau='monte'] .scene * {
+    animation-play-state: paused !important;
+  }
+
+  /* Au défilement : --p va de 0 à 1 pendant la traversée de l'écran (voir mouvement.ts). */
+  .judokas-defile {
+    translate: 0 calc(var(--defilement, 0) * -46px);
+    rotate: calc(var(--defilement, 0) * 9deg);
+  }
+  .hero-texte {
+    translate: 0 calc(var(--defilement, 0) * 60px);
+    opacity: calc(1.25 - var(--defilement, 0) * 1.1);
+  }
+  .vague {
+    transform-origin: bottom;
+    scale: 1 calc(0.45 + var(--p, 0.5) * 1.1);
+  }
+  .photo-defile {
+    transform: scale(calc(1.24 - var(--p, 0.5) * 0.24));
+    transition: opacity 1s var(--sortie), filter 1s var(--sortie);
+  }
+  .anneau {
+    rotate: calc(3deg + (var(--p, 0.5) - 0.5) * 60deg);
+  }
+  .anneau-lent {
+    rotate: calc(12deg - (var(--p, 0.5) - 0.5) * 90deg);
+  }
+  .flotte {
+    translate: 0 calc((0.5 - var(--p, 0.5)) * 70px);
+  }
+  .flotte-inverse {
+    translate: 0 calc((var(--p, 0.5) - 0.5) * 70px);
+  }
+  .emerge {
+    translate: 0 max(0px, calc((0.46 - var(--p, 0.5)) * var(--haut) * 2px));
+  }
+
+  /* Écran d'ouverture et transition entre les pages (voir Rideau.tsx). */
+  .rideau {
+    @apply fixed inset-0 z-[100] flex items-center justify-center bg-[var(--dune)];
+  }
+  .rideau-vague {
+    @apply absolute inset-x-0 h-[16vh] w-full;
+  }
+  .rideau-cache {
+    visibility: hidden;
+    transform: translateY(120%);
+  }
+  .rideau-monte {
+    transform: none;
+    transition: transform 0.65s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .rideau-leve {
+    pointer-events: none;
+    transform: translateY(-120%);
+    transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .rideau-soleil {
+    @apply relative flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56;
+  }
+  .rideau-soleil > svg {
+    @apply absolute inset-0 -rotate-90;
+  }
+  .rideau-soleil > img {
+    @apply relative w-[56%];
+  }
+  .rideau-cercle {
+    stroke-dasharray: 1;
+  }
+  .rideau-couvert .rideau-cercle {
+    animation: tracer 1.15s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  .rideau-monte .rideau-cercle {
+    animation: tracer 0.6s ease-out 0.2s backwards;
+  }
+  .rideau-couvert .rideau-soleil {
+    animation: soleil-rideau 0.9s var(--sortie);
+  }
+
+  /* En-tête rangé en descendant, rendu en remontant ou au clavier. */
+  .entete {
+    transition: translate 0.6s var(--sortie);
+  }
+  .entete-cachee {
+    translate: 0 -110%;
+  }
+  .entete-cachee:focus-within {
+    translate: none;
+  }
+  .ceinture {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-[60] h-1;
+    transition: color 0.4s;
+  }
+  .ceinture > span {
+    @apply absolute inset-0 origin-left bg-current;
+    transform: scaleX(var(--avancee, 0));
+  }
+  .ceinture > svg {
+    @apply absolute -top-0.5 h-5 w-auto;
+    left: calc(var(--avancee, 0) * (100% - 26px));
+    opacity: min(1, var(--avancee, 0) * 60);
+  }
+
+  .nuage {
+    animation: nuage 22s ease-in-out infinite alternate;
+  }
+  .nuage-lent {
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+  }
+
+  /* Sélection qui glisse d'une entrée à l'autre (voir Glisseur.tsx). */
+  .glisseur {
+    @apply pointer-events-none absolute rounded-full bg-[var(--creme-vif)];
+    transition: opacity 0.3s;
+  }
+  .glisseur-pret {
+    transition: opacity 0.3s, left 0.55s var(--sortie), top 0.45s var(--sortie), width 0.55s var(--sortie), height 0.45s var(--sortie);
+  }
+
+  .entree-menu {
+    @apply relative flex min-h-[60px] w-full items-center justify-between gap-1.5 text-xl font-bold text-encre;
+    transition: color 0.3s, transform 0.4s var(--sortie);
+  }
+  .entree-sous-menu {
+    @apply relative flex min-h-[48px] items-center rounded-2xl px-4 text-[17px] text-encre;
+  }
+  .entree-sous-menu:focus-visible {
+    outline-offset: -3px;
+  }
+  .entree-sous-menu > span {
+    transition: transform 0.45s var(--sortie);
+  }
+  .entree-menu:active,
+  .entree-sous-menu:active > span {
+    transform: scale(0.97);
+  }
+  .sous-menu {
+    display: grid;
+  }
+
+  /* Soleil et lune qui se relaient. */
+  .astre {
+    @apply absolute;
+    transition: transform 0.7s var(--sortie), opacity 0.4s;
+  }
+  .astre-couche {
+    opacity: 0;
+    transform: translateY(18px) rotate(90deg);
+  }
+
+  /* Trois traits qui se croisent. */
+  .barres {
+    @apply relative block h-4 w-6;
+  }
+  .barres > span {
+    @apply absolute left-0 h-[1.5px] w-full rounded-full bg-encre;
+    transition: transform 0.5s var(--sortie), opacity 0.25s, width 0.4s var(--sortie);
+  }
+  .barres > span:nth-child(2) {
+    top: 7px;
+    width: 70%;
+  }
+  .barres > span:nth-child(3) {
+    top: 14px;
+  }
+  .barres-croix > span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .barres-croix > span:nth-child(2) {
+    width: 0;
+    opacity: 0;
+  }
+  .barres-croix > span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 1023.98px) {
+    /* Le panneau s'ouvre en cercle depuis le bouton ; refermé, il sort du parcours clavier. */
+    .menu-panneau {
+      @apply fixed inset-x-0 bottom-0 overflow-y-auto bg-papier px-5 pb-10 pt-3;
+      top: var(--hauteur-entete);
+      visibility: hidden;
+      clip-path: circle(0 at calc(100% - 34px) -34px);
+      transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s 0.5s;
+    }
+    .menu-panneau-ouvert {
+      visibility: visible;
+      clip-path: circle(150vmax at calc(100% - 34px) -34px);
+      transition: clip-path 0.8s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s;
+    }
+    .menu-panneau > * {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .menu-panneau-ouvert > * {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s var(--sortie), transform 0.6s var(--sortie);
+      transition-delay: calc(0.12s + var(--rang, 0) * 0.07s);
+    }
+    .entree-menu::after,
+    .entree-active::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 1px;
+      width: 100%;
+      background: var(--bordure);
+    }
+    .entree-active {
+      @apply text-or-fonce;
+    }
+    .entree-active::before {
+      z-index: 1;
+      background: var(--or);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .menu-panneau-ouvert .entree-active::before {
+      transform: none;
+      transition: transform 0.9s var(--sortie) 0.4s;
+    }
+    .sous-menu {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.45s var(--sortie), visibility 0s 0.45s;
+    }
+    .sous-menu-ouvert {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows 0.55s var(--sortie), visibility 0s;
+    }
+    .entree-sous-menu {
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .sous-menu-ouvert .entree-sous-menu {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.5s var(--sortie), transform 0.5s var(--sortie), background-color 0.3s;
+      transition-delay: calc(0.08s + var(--rang, 0) * 0.05s), calc(0.08s + var(--rang, 0) * 0.05s), 0s;
+    }
+    .entree-sous-menu:active {
+      background-color: var(--creme-vif);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .menu-panneau {
+      @apply relative ml-auto flex items-center gap-1;
+    }
+    .entree-menu {
+      @apply min-h-[44px] w-auto rounded-full px-4 text-base font-medium;
+    }
+    .sous-menu {
+      @apply absolute left-0 top-full mt-3 min-w-[230px] rounded-3xl bg-surface p-2;
+      box-shadow: var(--ombre-survol);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transform-origin: 40px 0;
+      transition: opacity 0.25s, transform 0.35s var(--sortie), visibility 0s 0.35s;
+    }
+    .sous-menu-ouvert {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.3s, transform 0.55s var(--sortie), visibility 0s;
+    }
+    .entree-sous-menu {
+      @apply min-h-[44px] text-base;
+    }
+    .entree-sous-menu:hover > span {
+      transform: translateX(5px);
+    }
+    .sous-menu-ouvert .entree-sous-menu {
+      animation: entree-sous-menu 0.5s var(--sortie) backwards;
+      animation-delay: calc(0.05s + var(--rang, 0) * 0.04s);
+    }
+  }
+
+  /* Plan du paysage déplacé par --defilement (0 à 1, voir Paysage.tsx). */
+  .plan {
+    transform: translate3d(0, calc(var(--defilement, 0) * var(--course, 0) * 1px), 0);
+  }
+}
+
+@keyframes arrivee {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@keyframes mois {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--sens, 1) * 60px));
+  }
+}
+@keyframes tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes mot {
+  from {
+    transform: translateY(115%) rotate(5deg);
+  }
+}
+@keyframes bati {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@keyframes etage {
+  from {
+    opacity: 0;
+    translate: 0 -70px;
+  }
+}
+@keyframes rang-vigne {
+  from {
+    opacity: 0;
+    translate: -60px 14px;
+  }
+}
+@keyframes scintille {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+@keyframes tracer {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes soleil-rideau {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.8);
+  }
+}
+@keyframes onde {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0;
+    transform: scale(16);
+  }
+}
+@keyframes hero-entree {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes soleil-leve {
+  from {
+    opacity: 0;
+    transform: translateY(150px);
+  }
+}
+@keyframes colline {
+  from {
+    transform: translateY(70px);
+  }
+}
+@keyframes judokas {
+  from {
+    opacity: 0;
+    transform: translate(-60px, -90px) rotate(-24deg) scale(0.9);
+  }
+}
+@keyframes nuage {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes galet {
+  to {
+    border-radius: 44% 56% 57% 43% / 46% 58% 42% 54%;
+  }
+}
+@keyframes trait-lien {
+  0% {
+    background-position: 100% calc(100% - 6px);
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% calc(100% - 6px);
+    background-size: 0 1px;
+  }
+  46% {
+    background-position: 0 calc(100% - 6px);
+    background-size: 0 1px;
+  }
+}
+@keyframes entree-sous-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-dojo *,
+  .theme-dojo *::before,
+  .theme-dojo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Changement de thème : le nouveau s'ouvre en cercle depuis le bouton. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-change::view-transition-new(root) {
+  animation: theme 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+@keyframes theme {
+  from {
+    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x, 100%) var(--theme-y, 0));
+  }
+}

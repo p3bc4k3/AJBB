@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { ArrowLeft, Image as ImageIcon } from 'lucide-react';
 import { Album } from '../utils/albums';
 import Lightbox from './Lightbox';
+import Mots from './dojo/Mots';
+import Photo from './dojo/Photo';
+import Reveal from './dojo/Reveal';
+import Vague from './dojo/Vague';
 
 interface PhotoGalleryProps {
   album: Album;
@@ -13,50 +17,38 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ album, onBack }) => {
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
-        <div className="bg-yellow-600 text-white p-6">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors duration-200 mb-4"
-          >
-            <ArrowLeft size={20} />
+      <section className="bg-gradient-to-b from-papier to-[var(--ciel-bas)] pt-[var(--hauteur-entete)]">
+        <div className="conteneur pb-24 pt-8 sm:pb-32 lg:pb-40 lg:pt-14">
+          <button type="button" onClick={onBack} className="btn btn-blanc hero-entree mb-8">
+            <ArrowLeft size={20} aria-hidden="true" />
             Retour aux albums
           </button>
-          <div className="flex items-center gap-3">
-            <ImageIcon className="w-8 h-8" />
-            <div>
-              <h2 className="text-2xl font-bold">{album.displayName}</h2>
-              <p className="text-yellow-100 mt-1">
-                {album.photos.length} photo{album.photos.length > 1 ? 's' : ''}
-              </p>
-            </div>
-          </div>
+          <h2 className="titre-hero text-[2rem] font-bold leading-[1.1] text-encre lg:text-[3.25rem]">
+            <Mots texte={album.displayName} />
+          </h2>
+          <p className="mt-3 flex items-center gap-2 text-lg font-medium text-encre">
+            <ImageIcon size={20} aria-hidden="true" />
+            {album.photos.length} photo{album.photos.length > 1 ? 's' : ''}
+          </p>
         </div>
+      </section>
 
-        <div className="p-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {album.photos.map((photo, index) => (
-              <div
-                key={index}
+      <section className="section bg-surface">
+        <Vague forme={1} className="text-surface" />
+        <div className="conteneur grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          {album.photos.map((photo, index) => (
+            <Reveal key={photo.src} rang={index % 4} effet="grandit">
+              <button
+                type="button"
                 onClick={() => setSelectedIndex(index)}
-                className="relative aspect-square overflow-hidden rounded-lg cursor-pointer group bg-gray-100"
+                className="zoom block aspect-square w-full overflow-hidden rounded-[24px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[32px]"
               >
-                <img
-                  src={photo.src}
-                  alt={photo.name}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <ImageIcon className="w-8 h-8 text-white" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                <Photo src={photo.src} alt={photo.name} loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            </Reveal>
+          ))}
         </div>
-      </div>
+      </section>
 
       {selectedIndex !== null && (
         <Lightbox

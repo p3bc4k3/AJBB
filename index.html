@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/img/Logo.png" />
-    <script src="/sakura.js?v=4" defer></script>
     <script>
       // Restore path encoded by 404.html for SPA routing on GitHub Pages
       (function(l) {
@@ -16,6 +15,15 @@
           );
         }
       }(window.location));
+    </script>
+    <script>
+      // Thème posé avant le premier affichage (voir src/utils/theme.ts)
+      (function() {
+        var choix;
+        try { choix = localStorage.getItem('ajbb-theme'); } catch (e) { /* stockage refusé */ }
+        document.documentElement.dataset.mode =
+          choix || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alliance Judo Bassin Biterrois (AJBB) - Club de judo à Villeneuve-lès-Béziers, Sauvian, Thézan</title>
