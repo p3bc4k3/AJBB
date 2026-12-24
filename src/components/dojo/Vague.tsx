@@ -12,7 +12,8 @@ const TRACES = [
  */
 const Vague = ({ className, forme = 0, lisere }: { className: string; forme?: 0 | 1; lisere?: string }) => (
   <svg
-    className={`pointer-events-none absolute inset-x-0 bottom-full -mb-px h-10 w-full sm:h-16 lg:h-24 ${className}`}
+    data-defile
+    className={`vague pointer-events-none absolute inset-x-0 bottom-full -mb-px h-10 w-full sm:h-16 lg:h-24 ${className}`}
     viewBox="0 0 1440 120"
     preserveAspectRatio="none"
     fill="currentColor"

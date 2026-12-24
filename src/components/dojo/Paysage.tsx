@@ -1,9 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { mouvementReduit } from '../../utils/defilement';
+import React from 'react';
 import { Pagode, Pin } from './Pagode';
 import { Cathedrale, Cypres, PontVieux, Vignes } from './Biterrois';
-
-const COURSE_MAX = 700;
 
 const plan = (course: number, retard = 0) =>
   ({ '--course': course, '--retard': `${retard}s` }) as React.CSSProperties;
@@ -77,33 +74,10 @@ const solVignes = (x: number) => {
 /**
  * Paysage du hero : Béziers, ses vignes et une pagode face à face. Le cadre est très large pour
  * que seule sa hauteur compte ; le centre (x = 1200) reste toujours visible.
- * Sur ordinateur, les plans lointains descendent un peu au défilement.
+ * Les plans lointains descendent un peu au défilement (`--defilement`, voir mouvement.ts).
  */
-const Paysage = ({ className = '' }: { className?: string }) => {
-  const ref = useRef<SVGSVGElement>(null);
-
-  useEffect(() => {
-    const svg = ref.current;
-    if (!svg || mouvementReduit() || !window.matchMedia('(min-width: 1024px)').matches) return;
-
-    let image = 0;
-    const actualiser = () => {
-      image = 0;
-      svg.style.setProperty('--defilement', Math.min(1, window.scrollY / COURSE_MAX).toFixed(3));
-    };
-    const auDefilement = () => {
-      if (!image) image = requestAnimationFrame(actualiser);
-    };
-    window.addEventListener('scroll', auDefilement, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', auDefilement);
-      cancelAnimationFrame(image);
-    };
-  }, []);
-
-  return (
+const Paysage = ({ className = '' }: { className?: string }) => (
     <svg
-      ref={ref}
       className={className}
       viewBox="0 0 2400 480"
       preserveAspectRatio="xMidYMax slice"
@@ -155,21 +129,21 @@ const Paysage = ({ className = '' }: { className?: string }) => {
         className="hidden xl:block"
         d="M1404 96q7 -7 12 0q6 -6 13 -1M1432 80q6 -6 10 0q5 -5 11 -1M1440 108q5 -5 9 0q5 -5 10 -1"
         fill="none"
-        stroke="#6d4420"
+        stroke="#a5713a"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
       <path
         d="M964 118q5 -5 9 0q5 -5 10 -1M942 132q5 -5 8 0q4 -4 9 -1"
         fill="none"
-        stroke="#6d4420"
+        stroke="#a5713a"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
 
       <g className="plan" style={plan(28)}>
         <g className="colline">
-          <Colline crete={CRETES[0]} fond="url(#colline-1)" trait="#d8aa58" lignes={7} />
+          <Colline crete={CRETES[0]} fond="url(#colline-1)" trait="#dcb26a" lignes={7} />
         </g>
       </g>
 
@@ -197,16 +171,15 @@ const Paysage = ({ className = '' }: { className?: string }) => {
 
       <g className="plan" style={plan(6)}>
         <g className="colline" style={plan(0, 0.2)}>
-          <Colline crete={CRETES[2]} fond="url(#colline-3)" trait="#a86f1c" lignes={3} />
+          <Colline crete={CRETES[2]} fond="url(#colline-3)" trait="#c08a3a" lignes={3} />
           <Vignes sol={solVignes} de={300} a={1010} rangs={5} />
           <Vignes sol={solVignes} de={1330} a={2100} rangs={6} />
         </g>
       </g>
 
-      <Colline crete={CRETES[3]} fond="var(--dune)" trait="#9a6212" lignes={6} />
+      <Colline crete={CRETES[3]} fond="var(--dune)" trait="#b87d28" lignes={6} />
       <ellipse cx="1215" cy="413" rx="170" ry="13" fill="url(#ombre-judokas)" />
     </svg>
-  );
-};
+);
 
 export default Paysage;

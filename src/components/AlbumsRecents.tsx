@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { loadAlbums } from '../utils/albums';
 import TitreSection from './dojo/TitreSection';
 import Vague from './dojo/Vague';
+import Photo from './dojo/Photo';
 import Reveal from './dojo/Reveal';
 
 const albums = loadAlbums().slice(0, 4);
@@ -18,13 +19,13 @@ const AlbumsRecents = () => (
         </Link>
       </TitreSection>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
+      <div data-defile className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
         {albums.map((album, index) => (
-          <Reveal key={album.id} rang={index} className={index % 2 ? 'mt-8 lg:mt-14' : ''}>
-            <Link to="/photos" className="zoom group block">
+          <Reveal key={album.id} rang={index * 1.4} effet="grandit" className={index % 2 ? 'mt-8 lg:mt-14' : ''}>
+            <Link to="/photos" className={`flotte zoom group block ${index % 2 ? 'flotte-inverse' : ''}`}>
               <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
                 {/* Vignette légère si elle existe, sinon la photo d'origine de l'album */}
-                <img
+                <Photo
                   src={`/img/covers/${album.id}.webp`}
                   onError={(event) => {
                     event.currentTarget.onerror = null;

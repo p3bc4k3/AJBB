@@ -20,7 +20,7 @@ const Contact = () => (
 
       <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
         {enseignants.map(({ nom, role, tel, affichage }, index) => (
-          <Reveal key={nom} rang={index}>
+          <Reveal key={nom} rang={index * 1.5} effet="grandit">
             <div className="carte flex h-full flex-col items-start p-8">
               <h3 className="titre-carte">{nom}</h3>
               <p className="mb-6">{role}</p>
@@ -31,7 +31,7 @@ const Contact = () => (
             </div>
           </Reveal>
         ))}
-        <Reveal rang={2} className="md:col-span-2 lg:col-span-1">
+        <Reveal rang={3} effet="grandit" className="md:col-span-2 lg:col-span-1">
           <div className="carte flex h-full flex-col items-start p-8">
             <h3 className="titre-carte">Email</h3>
             <p className="mb-6 [overflow-wrap:anywhere] text-base">alliancejudobassinbiterrois@gmail.com</p>

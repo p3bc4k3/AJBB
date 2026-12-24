@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { allerASection } from '../../utils/defilement';
+import Ceinture from './Ceinture';
 import Glisseur from './Glisseur';
 
 type Groupe = 'club' | 'pratiquer';
@@ -31,22 +32,26 @@ const EnTete = () => {
   const [survol, setSurvol] = useState<string | null>(null);
   const [survolSousMenu, setSurvolSousMenu] = useState<string | null>(null);
   const [defile, setDefile] = useState(false);
+  const [cachee, setCachee] = useState(false);
   const [lieuxVisibles, setLieuxVisibles] = useState(false);
   const enTeteRef = useRef<HTMLElement>(null);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
-  const lectureRef = useRef<HTMLSpanElement>(null);
 
   const fermer = () => {
     setMenuOuvert(false);
     setGroupeOuvert(null);
   };
 
-  // Fond de l'en-tête, ligne de lecture et repérage de la section « Nos lieux ».
+  // Fond de l'en-tête, retrait en descendant, repérage de la section « Nos lieux ».
   useEffect(() => {
+    let precedent = window.scrollY;
     const auDefilement = () => {
       setDefile(window.scrollY > 8);
-      const course = document.documentElement.scrollHeight - window.innerHeight;
-      lectureRef.current?.style.setProperty('transform', `scaleX(${course > 0 ? Math.min(1, window.scrollY / course) : 0})`);
+      const ecart = window.scrollY - precedent;
+      if (Math.abs(ecart) > 6) {
+        setCachee(ecart > 0 && window.scrollY > 500);
+        precedent = window.scrollY;
+      }
       const cadre = document.getElementById('lieux')?.getBoundingClientRect();
       setLieuxVisibles(!!cadre && cadre.top <= 120 && cadre.bottom > 120);
     };
@@ -164,9 +169,11 @@ const EnTete = () => {
   };
 
   return (
+    <>
+    <Ceinture />
     <header
       ref={enTeteRef}
-      className={`fixed inset-x-0 top-0 z-50 before:absolute before:inset-0 before:-z-10 before:transition-opacity before:duration-500 ${
+      className={`entete ${cachee && !menuOuvert && !groupeOuvert ? 'entete-cachee' : ''} fixed inset-x-0 top-0 z-50 before:absolute before:inset-0 before:-z-10 before:transition-opacity before:duration-500 ${
         menuOuvert ? 'before:bg-papier' : 'before:bg-[rgb(254_252_232/0.86)] before:shadow-[0_12px_40px_-24px_rgb(122_74_20/0.5)] before:backdrop-blur-md'
       } ${defile || menuOuvert ? 'before:opacity-100' : 'before:opacity-0'}`}
     >
@@ -228,12 +235,8 @@ const EnTete = () => {
           </Link>
         </div>
       </nav>
-      <span
-        ref={lectureRef}
-        aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-or transition-opacity duration-500 ${defile && !menuOuvert ? '' : 'opacity-0'}`}
-      />
     </header>
+    </>
   );
 };
 

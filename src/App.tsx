@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import SeoManager from './components/SeoManager';
 import RetourEnHaut from './components/RetourEnHaut';
+import Rideau from './components/dojo/Rideau';
 import Inscription from './pages/Inscription';
 import InformationsPratiques from './pages/InformationsPratiques';
 import Planning from './pages/Planning';
@@ -31,6 +32,7 @@ function App() {
           <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/" element={<Home />} />
         </Routes>
+        <Rideau />
       </div>
     </Router>
   );

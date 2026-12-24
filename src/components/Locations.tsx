@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Navigation } from 'lucide-react';
 import Lightbox from './Lightbox';
 import TitreSection from './dojo/TitreSection';
+import Photo from './dojo/Photo';
 import Reveal from './dojo/Reveal';
 import Vague from './dojo/Vague';
 import { VueCanal, VueVignes } from './dojo/Biterrois';
@@ -85,7 +86,7 @@ const Locations = () => {
 
         <div className="grid gap-7 lg:grid-cols-3">
           {locations.map((location, index) => (
-            <Reveal key={location.name} rang={index}>
+            <Reveal key={location.name} rang={index * 1.5} effet="grandit">
               <div className="carte flex h-full flex-col overflow-hidden">
                 {location.photos ? (
                   <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-1.5 bg-surface">
@@ -107,7 +108,7 @@ const Locations = () => {
                           photoIndex === 0 ? 'col-span-2 row-span-2' : ''
                         }`}
                       >
-                        <img src={photo.src} alt={photo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                        <Photo src={photo.src} alt={photo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>

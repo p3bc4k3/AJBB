@@ -10,8 +10,11 @@ import AppelInscription from '../components/AppelInscription';
 import Sponsors from '../components/Sponsors';
 import Contact from '../components/Contact';
 import { allerASection } from '../utils/defilement';
+import { useMouvement } from '../utils/mouvement';
 
 const Home = () => {
+  useMouvement();
+
   useEffect(() => {
     if (window.location.hash) allerASection(window.location.hash.slice(1));
   }, []);

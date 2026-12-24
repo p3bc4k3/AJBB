@@ -29,7 +29,7 @@ const Cours = () => (
 
       <div className="grid gap-7 md:grid-cols-2">
         {pratiques.map(({ category, titre, description, year, sessions, color }, index) => (
-          <Reveal key={category} rang={index % 2}>
+          <Reveal key={category} rang={index % 2} effet={index % 2 ? 'droite' : 'gauche'}>
             <div className="carte relative h-full overflow-hidden p-7 lg:p-10">
               <span
                 aria-hidden="true"
@@ -39,7 +39,7 @@ const Cours = () => (
               <h3 className="titre-carte relative pr-16">{titre}</h3>
               <p className="relative mt-1 pr-16 font-medium text-encre">Année de naissance : {year}</p>
               {description && <p className="mt-3">{description}</p>}
-              <ul className="mt-5 space-y-1">
+              <ul className="suite mt-5 space-y-1">
                 {sessions.map(({ day, time, location }) => (
                   <li
                     key={day + time + location}

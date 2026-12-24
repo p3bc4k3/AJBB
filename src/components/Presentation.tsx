@@ -2,6 +2,8 @@ import React from 'react';
 import { presentation, values } from '../data/club';
 import TitreSection from './dojo/TitreSection';
 import Vague from './dojo/Vague';
+import Mots from './dojo/Mots';
+import Photo from './dojo/Photo';
 import Reveal from './dojo/Reveal';
 
 // Textes repris à l'identique de la page Le Club.
@@ -10,9 +12,11 @@ const Presentation = () => (
     <Vague forme={1} className="text-papier" />
     <div className="conteneur">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-        <Reveal>
-          <h2 className="titre-section">Qui sommes-nous ?</h2>
-          <p className="mb-4 mt-5 font-bold text-encre lg:text-lg">Bienvenue à l'Alliance Judo Bassin Biterrois</p>
+        <Reveal effet="gauche">
+          <h2 className="titre-section trait-titre">
+            <Mots texte="Qui sommes-nous ?" />
+          </h2>
+          <p className="mb-4 mt-7 font-bold text-encre lg:text-lg">Bienvenue à l'Alliance Judo Bassin Biterrois</p>
           <div className="space-y-4">
             <p>{presentation[0]}</p>
             <p>{presentation[2]}</p>
@@ -21,10 +25,12 @@ const Presentation = () => (
             Le Club
           </a>
         </Reveal>
-        <Reveal rang={1} className="relative mx-auto w-full max-w-[620px]">
-          <span aria-hidden="true" className="galet absolute -inset-2 rotate-3 border border-or lg:-inset-3" />
-          <span aria-hidden="true" className="galet absolute -inset-3 rotate-12 border border-[#e6c27a] lg:-inset-6" />
-          <img
+        <Reveal rang={1} effet="droite" className="mx-auto w-full max-w-[620px]">
+          <div data-defile className="relative">
+          <span aria-hidden="true" className="anneau galet absolute -inset-2 border border-or lg:-inset-3" />
+          <span aria-hidden="true" className="anneau anneau-lent galet absolute -inset-3 border border-[#e6c27a] lg:-inset-6" />
+          <div className="galet relative aspect-[6/5] overflow-hidden">
+          <Photo
             src="/img/main/stage-toussaint-2025-1200.webp"
             srcSet="/img/main/stage-toussaint-2025-640.webp 640w, /img/main/stage-toussaint-2025-1200.webp 1200w"
             sizes="(min-width: 1024px) 600px, 100vw"
@@ -32,14 +38,16 @@ const Presentation = () => (
             width={1200}
             height={800}
             loading="lazy"
-            className="galet relative block aspect-[6/5] h-auto w-full object-cover"
+            className="photo-defile block h-full w-full object-cover"
           />
+          </div>
+          </div>
         </Reveal>
       </div>
 
       <div className="mt-16 lg:mt-28">
         <TitreSection titre="Nos valeurs" intro="Les fondamentaux du judo que nous transmettons sur le tatami" />
-        <Reveal className="grid gap-x-8 gap-y-10 sm:grid-cols-6 lg:grid-cols-5">
+        <Reveal className="suite grid gap-x-8 gap-y-10 sm:grid-cols-6 lg:grid-cols-5">
           {values.map(({ icon: Icone, title, description }, index) => (
             <div key={title} className={`flex gap-5 sm:block sm:text-center lg:col-span-1 ${index < 3 ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
               <span className="pastille shrink-0 sm:mx-auto sm:mb-5 lg:h-20 lg:w-20">

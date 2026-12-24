@@ -6,12 +6,14 @@ interface RevealProps {
   className?: string;
   /** Rang dans un groupe : chaque rang part 0,1 s après le précédent. */
   rang?: number;
+  /** Direction d'arrivée. */
+  effet?: 'monte' | 'gauche' | 'droite' | 'grandit';
 }
 
 // Apparition au défilement. Seuls les éléments situés sous l'écran au
 // chargement sont masqués, et uniquement par ce script : sans lui, ou en
 // mouvement réduit, le contenu reste visible.
-const Reveal = ({ children, className = '', rang = 0 }: RevealProps) => {
+const Reveal = ({ children, className = '', rang = 0, effet = 'monte' }: RevealProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -39,7 +41,7 @@ const Reveal = ({ children, className = '', rang = 0 }: RevealProps) => {
   }, []);
 
   return (
-    <div ref={ref} className={className} style={{ '--retard': `${rang * 0.1}s` } as React.CSSProperties}>
+    <div ref={ref} data-effet={effet} className={className} style={{ '--retard': `${rang * 0.1}s` } as React.CSSProperties}>
       {children}
     </div>
   );
