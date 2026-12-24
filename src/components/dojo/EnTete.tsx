@@ -28,7 +28,8 @@ const pratiquerItems: Entree[] = [
 const EnTete = () => {
   const { pathname } = useLocation();
   const [menuOuvert, setMenuOuvert] = useState(false);
-  const [groupeOuvert, setGroupeOuvert] = useState<Groupe | null>(null);
+  // « tous » : menu mobile, où chaque page est visible dès l'ouverture.
+  const [groupeOuvert, setGroupeOuvert] = useState<Groupe | 'tous' | null>(null);
   const [survol, setSurvol] = useState<string | null>(null);
   const [survolSousMenu, setSurvolSousMenu] = useState<string | null>(null);
   const [defile, setDefile] = useState(false);
@@ -36,8 +37,11 @@ const EnTete = () => {
   const [lieuxVisibles, setLieuxVisibles] = useState(false);
   const enTeteRef = useRef<HTMLElement>(null);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
+  const ouvertAuSurvol = useRef(false);
+  const sortie = useRef(0);
 
   const fermer = () => {
+    ouvertAuSurvol.current = false;
     setMenuOuvert(false);
     setGroupeOuvert(null);
   };
@@ -124,16 +128,49 @@ const EnTete = () => {
     requestAnimationFrame(() => requestAnimationFrame(() => allerASection(id)));
   };
 
+  const basculer = (cle: Groupe) => {
+    // Le clic qui suit l'ouverture au survol garde le sous-menu ouvert.
+    if (ouvertAuSurvol.current) {
+      ouvertAuSurvol.current = false;
+      return;
+    }
+    const autre = cle === 'club' ? 'pratiquer' : 'club';
+    if (groupeOuvert === 'tous') setGroupeOuvert(autre);
+    else if (groupeOuvert === cle) setGroupeOuvert(null);
+    else setGroupeOuvert(menuOuvert && groupeOuvert === autre ? 'tous' : cle);
+  };
+
+  // À la souris, les sous-menus s'ouvrent au survol ; le délai laisse rejoindre le panneau.
+  const survolerGroupe = (event: React.PointerEvent, cle: Groupe | null) => {
+    if (event.pointerType !== 'mouse' || menuOuvert) return;
+    window.clearTimeout(sortie.current);
+    if (cle) {
+      if (groupeOuvert === cle) return;
+      ouvertAuSurvol.current = true;
+      setGroupeOuvert(cle);
+    } else {
+      sortie.current = window.setTimeout(() => {
+        ouvertAuSurvol.current = false;
+        setGroupeOuvert(null);
+      }, 250);
+    }
+  };
+
   const renderGroupe = (cle: Groupe, label: string, items: Entree[], position: number) => {
-    const ouvert = groupeOuvert === cle;
+    const ouvert = groupeOuvert === cle || groupeOuvert === 'tous';
     const actif = items.find((item) => estActif(item.to))?.to ?? null;
     return (
-      <div className="relative" style={rang(position)}>
+      <div
+        className="relative"
+        style={rang(position)}
+        onPointerEnter={(event) => survolerGroupe(event, cle)}
+        onPointerLeave={(event) => survolerGroupe(event, null)}
+      >
         <button
           type="button"
           aria-expanded={ouvert}
           aria-controls={`sous-menu-${cle}`}
-          onClick={() => setGroupeOuvert(ouvert ? null : cle)}
+          onClick={() => basculer(cle)}
           {...niveau1(cle)}
         >
           {label}
@@ -193,7 +230,11 @@ const EnTete = () => {
             aria-label="Menu"
             aria-expanded={menuOuvert}
             aria-controls="navigation-principale"
-            onClick={() => (menuOuvert ? fermer() : setMenuOuvert(true))}
+            onClick={() => {
+              if (menuOuvert) return fermer();
+              setMenuOuvert(true);
+              setGroupeOuvert('tous');
+            }}
             className="-mr-2 flex h-11 w-11 items-center justify-center text-encre lg:hidden"
           >
             <span aria-hidden="true" className={`barres ${menuOuvert ? 'barres-croix' : ''}`}>

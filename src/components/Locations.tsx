@@ -84,9 +84,10 @@ const Locations = () => {
       <div className="conteneur">
         <TitreSection titre="Nos lieux d'entraînement" intro="Trois dojos pour vous accueillir" />
 
-        <div className="grid gap-7 lg:grid-cols-3">
+        {/* Rangée à faire glisser sur mobile. */}
+        <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-12 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0">
           {locations.map((location, index) => (
-            <Reveal key={location.name} rang={index * 1.5} effet="grandit">
+            <Reveal key={location.name} rang={index * 1.5} effet="grandit" className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
               <div className="carte flex h-full flex-col overflow-hidden">
                 {location.photos ? (
                   <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-1.5 bg-surface">

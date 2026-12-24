@@ -1,12 +1,11 @@
 import React from 'react';
-import { presentation, values } from '../data/club';
-import TitreSection from './dojo/TitreSection';
+import { presentation } from '../data/club';
 import Vague from './dojo/Vague';
 import Mots from './dojo/Mots';
 import Photo from './dojo/Photo';
 import Reveal from './dojo/Reveal';
 
-// Textes repris à l'identique de la page Le Club.
+// Court aperçu de la page Le Club, textes repris à l'identique.
 const Presentation = () => (
   <section className="section">
     <Vague forme={1} className="text-papier" />
@@ -17,10 +16,7 @@ const Presentation = () => (
             <Mots texte="Qui sommes-nous ?" />
           </h2>
           <p className="mb-4 mt-7 font-bold text-encre lg:text-lg">Bienvenue à l'Alliance Judo Bassin Biterrois</p>
-          <div className="space-y-4">
-            <p>{presentation[0]}</p>
-            <p>{presentation[2]}</p>
-          </div>
+          <p>{presentation[0]}</p>
           <a href="/le-club" className="lien mt-5">
             Le Club
           </a>
@@ -42,23 +38,6 @@ const Presentation = () => (
           />
           </div>
           </div>
-        </Reveal>
-      </div>
-
-      <div className="mt-16 lg:mt-28">
-        <TitreSection titre="Nos valeurs" intro="Les fondamentaux du judo que nous transmettons sur le tatami" />
-        <Reveal className="suite grid gap-x-8 gap-y-10 sm:grid-cols-6 lg:grid-cols-5">
-          {values.map(({ icon: Icone, title, description }, index) => (
-            <div key={title} className={`flex gap-5 sm:block sm:text-center lg:col-span-1 ${index < 3 ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
-              <span className="pastille shrink-0 sm:mx-auto sm:mb-5 lg:h-20 lg:w-20">
-                <Icone size={28} aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="titre-carte">{title}</h3>
-                <p className="mt-1.5 text-base leading-relaxed">{description}</p>
-              </div>
-            </div>
-          ))}
         </Reveal>
       </div>
     </div>

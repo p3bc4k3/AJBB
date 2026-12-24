@@ -1,5 +1,4 @@
 import React from 'react';
-import { Image as ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { loadAlbums } from '../utils/albums';
 import TitreSection from './dojo/TitreSection';
@@ -19,22 +18,19 @@ const AlbumsRecents = () => (
         </Link>
       </TitreSection>
 
-      <div data-defile className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
-        {albums.map((album, index) => (
-          <Reveal key={album.id} rang={index * 1.4} effet="grandit" className={index % 2 ? 'mt-8 lg:mt-14' : ''}>
-            <Link to="/photos" className={`flotte zoom group block ${index % 2 ? 'flotte-inverse' : ''}`}>
-              <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
-                <Couverture album={album} />
-              </div>
-              <h3 className="titre-carte mt-4 transition-colors duration-200 group-hover:text-or-fonce">{album.displayName}</h3>
-              <p className="mt-1 flex items-center gap-2 text-base">
-                <ImageIcon size={16} aria-hidden="true" />
-                {album.photos.length} photo{album.photos.length > 1 ? 's' : ''}
-              </p>
-            </Link>
-          </Reveal>
+      {/* Rangée à faire glisser sur mobile. */}
+      <Reveal className="suite -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:gap-6">
+        {albums.map((album) => (
+          <Link key={album.id} to="/photos" className="zoom group block w-[62%] shrink-0 snap-start sm:w-auto">
+            <div className="aspect-square overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
+              <Couverture album={album} />
+            </div>
+            <h3 className="mt-4 font-bold leading-snug text-encre transition-colors duration-200 group-hover:text-or-fonce">
+              {album.displayName}
+            </h3>
+          </Link>
         ))}
-      </div>
+      </Reveal>
     </div>
   </section>
 );
