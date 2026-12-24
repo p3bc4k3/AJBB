@@ -1,13 +1,9 @@
 import React from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
+import { enseignants } from '../data/club';
 import TitreSection from './dojo/TitreSection';
 import Vague from './dojo/Vague';
 import Reveal from './dojo/Reveal';
-
-const enseignants = [
-  { nom: 'Jean', role: 'Enseignant', tel: '0645880184', affichage: '06 45 88 01 84' },
-  { nom: 'Lucie', role: 'Enseignante', tel: '0699550104', affichage: '06 99 55 01 04' },
-];
 
 const MAILTO =
   'mailto:alliancejudobassinbiterrois@gmail.com?subject=Contact depuis le site AJBB&body=Bonjour,%0D%0A%0D%0AJe souhaite obtenir des informations sur le club de judo AJBB.%0D%0A%0D%0ACordialement';

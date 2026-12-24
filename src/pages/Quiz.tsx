@@ -1,26 +1,19 @@
 import React from 'react';
-import Header from '../components/Header';
+import Cadre from '../components/dojo/Cadre';
+import EnTete from '../components/dojo/EnTete';
 
 const Quiz = () => (
-  <>
-    <Header />
-    <iframe
-      src="https://quizz.sharejudo.com"
-      title="Quiz Culture Judo"
-      allow="clipboard-write"
-      style={{
-        position: 'fixed',
-        top: 64,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        width: '100%',
-        height: 'calc(100dvh - 64px)',
-        border: 'none',
-        display: 'block',
-      }}
-    />
-  </>
+  <div className="theme-dojo">
+    <EnTete />
+    <main className="fixed inset-x-0 bottom-0 top-[var(--hauteur-entete)]">
+      <Cadre
+        src="https://quizz.sharejudo.com"
+        title="Quiz Culture Judo"
+        allow="clipboard-write"
+        className="relative block h-full w-full border-0"
+      />
+    </main>
+  </div>
 );
 
 export default Quiz;

@@ -1,22 +1,13 @@
 import React from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import PageDojo from '../components/dojo/PageDojo';
 import CalendarComponent from '../components/Calendar';
-import CtaBanner from '../components/CtaBanner';
+import AppelInscription from '../components/AppelInscription';
 
-const Calendrier = () => {
-  return (
-    <div className="min-h-screen">
-      <Header />
-      <main className="pt-20">
-        <CalendarComponent />
-        <div className="max-w-6xl mx-auto px-5">
-          <CtaBanner />
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
-};
+const Calendrier = () => (
+  <PageDojo>
+    <CalendarComponent />
+    <AppelInscription />
+  </PageDojo>
+);
 
 export default Calendrier;

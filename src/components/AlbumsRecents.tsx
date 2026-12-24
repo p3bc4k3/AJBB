@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { loadAlbums } from '../utils/albums';
 import TitreSection from './dojo/TitreSection';
 import Vague from './dojo/Vague';
-import Photo from './dojo/Photo';
+import Couverture from './dojo/Couverture';
 import Reveal from './dojo/Reveal';
 
 const albums = loadAlbums().slice(0, 4);
@@ -24,17 +24,7 @@ const AlbumsRecents = () => (
           <Reveal key={album.id} rang={index * 1.4} effet="grandit" className={index % 2 ? 'mt-8 lg:mt-14' : ''}>
             <Link to="/photos" className={`flotte zoom group block ${index % 2 ? 'flotte-inverse' : ''}`}>
               <div className="aspect-[4/5] overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
-                {/* Vignette légère si elle existe, sinon la photo d'origine de l'album */}
-                <Photo
-                  src={`/img/covers/${album.id}.webp`}
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = album.coverPhoto;
-                  }}
-                  alt={album.displayName}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
+                <Couverture album={album} />
               </div>
               <h3 className="titre-carte mt-4 transition-colors duration-200 group-hover:text-or-fonce">{album.displayName}</h3>
               <p className="mt-1 flex items-center gap-2 text-base">

@@ -1,9 +1,39 @@
 import React, { useState } from 'react';
-import { MapPin, Clock, Filter } from 'lucide-react';
-import { trainingSchedule, Category } from '../data/planning';
+import { CalendarDays, Clock, Dumbbell, Filter, MapPin, Users } from 'lucide-react';
+import { trainingSchedule, Category, Session } from '../data/planning';
+import Banniere from './dojo/Banniere';
+import { Liste } from './dojo/Champ';
+import Choix from './dojo/Choix';
+import Note from './dojo/Note';
+import Reveal from './dojo/Reveal';
+import Vague from './dojo/Vague';
+
+type Vue = 'all' | 'day' | 'location';
+type SeanceComplete = Session & { category: string; color: string };
+
+const VUES: { cle: Vue; label: string; icone: React.ReactNode }[] = [
+  { cle: 'all', label: 'Vue par catégories', icone: <Users size={18} aria-hidden="true" /> },
+  { cle: 'day', label: 'Vue par jours', icone: <CalendarDays size={18} aria-hidden="true" /> },
+  { cle: 'location', label: 'Vue par dojos', icone: <MapPin size={18} aria-hidden="true" /> },
+];
+
+const Lieu = ({ nom }: { nom: string }) => (
+  <div className="flex items-center gap-1.5 text-base">
+    <MapPin size={16} aria-hidden="true" className="shrink-0" />
+    {nom}
+  </div>
+);
+
+const Tache = ({ couleur }: { couleur: string }) => (
+  <span
+    aria-hidden="true"
+    className="galet absolute -right-10 -top-12 h-28 w-32 opacity-20 lg:-right-12 lg:-top-14 lg:h-40 lg:w-44"
+    style={{ backgroundColor: couleur }}
+  />
+);
 
 const Planning = () => {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'category' | 'day' | 'location'>('all');
+  const [activeFilter, setActiveFilter] = useState<Vue>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDay, setSelectedDay] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
@@ -99,278 +129,167 @@ const Planning = () => {
 
   const hasActiveFilters = selectedCategory !== 'all' || selectedDay !== 'all' || selectedLocation !== 'all' || selectedBirthYear !== 'all';
 
+  const choixDuFiltre = [activeFilter, selectedCategory, selectedDay, selectedLocation, selectedBirthYear].join('|');
+
   return (
-    <section id="planning" className="py-20 bg-gray-50">
-      <div className="max-w-6xl mx-auto px-5">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-black mb-4 text-gray-900">Planning des entraînements</h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Retrouvez tous nos cours organisés par catégorie d'âge, jour ou lieu
-          </p>
-        </div>
+    <div id="planning">
+      <Banniere
+        titre="Planning des entraînements"
+        intro="Retrouvez tous nos cours organisés par catégorie d'âge, jour ou lieu"
+        decor="pagode"
+      />
 
-        {/* Filtres */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Filter size={20} className="text-yellow-600" />
-            <h3 className="text-lg font-bold text-gray-900">Filtrer le planning</h3>
-          </div>
-
-          {/* Boutons de vue */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            <button
-              onClick={() => setActiveFilter('all')}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                activeFilter === 'all'
-                  ? 'bg-yellow-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Vue par catégories
-            </button>
-            <button
-              onClick={() => setActiveFilter('day')}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                activeFilter === 'day'
-                  ? 'bg-yellow-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Vue par jours
-            </button>
-            <button
-              onClick={() => setActiveFilter('location')}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                activeFilter === 'location'
-                  ? 'bg-yellow-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Vue par dojos
-            </button>
-          </div>
-
-          {/* Filtres spécifiques */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Année de naissance</label>
-              <select
-                value={selectedBirthYear}
-                onChange={(e) => {
-                  setSelectedBirthYear(e.target.value);
-                  setSelectedCategory('all');
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent"
-              >
-                <option value="all">Toutes les années</option>
-                {explicitYears.map(y => (
-                  <option key={y} value={String(y)}>{y === 2023 ? '2023 *' : y}</option>
-                ))}
-                <option value="lte-2014">2014 et avant</option>
-              </select>
-              <p className="mt-1 text-xs text-gray-500">* Nés en 2023 : sous réserve d'un essai concluant</p>
+      <section className="section">
+        <Vague forme={1} className="text-papier" />
+        <div className="conteneur">
+          <Reveal className="mb-10 rounded-[28px] bg-surface p-6 shadow-[var(--ombre)] sm:p-9 lg:mb-14 lg:rounded-[36px]">
+            <div className="mb-6 flex items-center gap-3">
+              <Filter size={22} aria-hidden="true" className="text-or-fonce" />
+              <h3 className="titre-carte">Filtrer le planning</h3>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
+            <Choix options={VUES} valeur={activeFilter} onChange={setActiveFilter} className="mb-7" />
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <Liste
+                  label="Année de naissance"
+                  valeur={selectedBirthYear}
+                  onChange={(valeur) => {
+                    setSelectedBirthYear(valeur);
+                    setSelectedCategory('all');
+                  }}
+                >
+                  <option value="all">Toutes les années</option>
+                  {explicitYears.map((y) => (
+                    <option key={y} value={String(y)}>{y === 2023 ? '2023 *' : y}</option>
+                  ))}
+                  <option value="lte-2014">2014 et avant</option>
+                </Liste>
+                <p className="mt-2 text-sm">* Nés en 2023 : sous réserve d'un essai concluant</p>
+              </div>
+              <Liste
+                label="Catégorie"
+                valeur={selectedCategory}
+                onChange={(valeur) => {
+                  setSelectedCategory(valeur);
                   setSelectedBirthYear('all');
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent"
               >
                 <option value="all">Toutes les catégories</option>
-                {trainingSchedule.map(category => (
-                  <option key={category.category} value={category.category}>
-                    {category.category}
-                  </option>
+                {trainingSchedule.map((category) => (
+                  <option key={category.category} value={category.category}>{category.category}</option>
                 ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Jour</label>
-              <select
-                value={selectedDay}
-                onChange={(e) => setSelectedDay(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent"
-              >
+              </Liste>
+              <Liste label="Jour" valeur={selectedDay} onChange={setSelectedDay}>
                 <option value="all">Tous les jours</option>
-                {days.map(day => (
+                {days.map((day) => (
                   <option key={day} value={day}>{day}</option>
                 ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Dojo</label>
-              <select
-                value={selectedLocation}
-                onChange={(e) => setSelectedLocation(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent"
-              >
+              </Liste>
+              <Liste label="Dojo" valeur={selectedLocation} onChange={setSelectedLocation}>
                 <option value="all">Tous les dojos</option>
-                {locations.map(location => (
+                {locations.map((location) => (
                   <option key={location} value={location}>{location}</option>
                 ))}
-              </select>
+              </Liste>
             </div>
-          </div>
 
-          {hasActiveFilters && (
-            <div className="mt-4">
-              <button
-                onClick={resetFilters}
-                className="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200"
-              >
+            {hasActiveFilters && (
+              <button type="button" onClick={resetFilters} className="btn btn-doux hero-entree mt-6 min-h-[46px] px-6">
                 Réinitialiser les filtres
               </button>
-            </div>
-          )}
-        </div>
+            )}
+          </Reveal>
 
-        {/* Affichage des résultats */}
-        {(activeFilter === 'all' || activeFilter === 'category') && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {getFilteredData().map((category, index) => (
-              <div
-                key={index}
-                className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-t-4"
-                style={{ borderTopColor: category.color }}
-              >
-                <div
-                  className="inline-block px-3 py-1 rounded-full text-white text-sm font-semibold mb-4"
-                  style={{ backgroundColor: category.color }}
-                >
-                  {category.category}
-                </div>
+          {/* La clé rejoue l'arrivée des cartes à chaque changement de filtre. */}
+          <div key={choixDuFiltre} aria-live="polite">
+            {activeFilter === 'all' && (
+              <div className="arrivee grid items-start gap-7 md:grid-cols-2">
+                {getFilteredData().map((category) => (
+                  <div key={category.category} className="carte overflow-hidden p-7 lg:p-10">
+                    <Tache couleur={category.color} />
+                    <div className="relative mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1 text-[15px] font-bold text-encre" style={{ backgroundColor: `${category.color}22` }}>
+                      <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color }} />
+                      {category.category}
+                    </div>
+                    <h3 className="titre-carte relative">{category.category}</h3>
+                    <p className="relative mb-6 mt-1">Année de naissance : {category.year}</p>
+                    <div className="space-y-2.5">
+                      {category.sessions.map((session) => (
+                        <div
+                          key={session.day + session.time + session.location}
+                          className="ligne grid grid-cols-[auto_1fr] items-center gap-x-4 sm:grid-cols-[auto_1fr_auto]"
+                          style={{ backgroundColor: `${category.color}12` }}
+                        >
+                          <Clock size={20} aria-hidden="true" className="row-span-2 sm:row-span-1" style={{ color: category.color }} />
+                          <div className="flex flex-wrap gap-x-4 font-bold text-encre">
+                            <span className="min-w-[5.2rem]">{session.day}</span>
+                            <span className="tabular-nums">{session.time}</span>
+                          </div>
+                          <Lieu nom={session.location} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
-                <h3 className="text-xl font-bold mb-2 text-gray-900">{category.category}</h3>
-                <p className="text-gray-600 mb-6 text-sm">Année de naissance : {category.year}</p>
-
-                <div className="space-y-3">
-                  {category.sessions.map((session, sessionIndex) => (
-                    <div
-                      key={sessionIndex}
-                      className="bg-gray-50 p-4 rounded-lg border-l-4 hover:bg-gray-100 transition-colors duration-200"
-                      style={{ borderLeftColor: category.color }}
-                    >
-                      <div className="flex items-center gap-2 text-sm font-semibold mb-1" style={{ color: category.color }}>
-                        <Clock size={14} />
-                        {session.day}
+            {(activeFilter === 'day' || activeFilter === 'location') && (
+              <div className="arrivee grid items-start gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {Object.entries(getSessionsByFilter() as Record<string, SeanceComplete[]>).map(([groupe, sessions]) => (
+                  sessions.length > 0 && (
+                    <div key={groupe} className="carte p-7 lg:p-8">
+                      <div className="mb-5 flex items-center gap-3">
+                        {activeFilter === 'location' && <MapPin size={22} aria-hidden="true" className="shrink-0 text-or-fonce" />}
+                        <h3 className="titre-carte">{groupe}</h3>
                       </div>
-                      <div className="font-medium text-gray-900 mb-1">{session.time}</div>
-                      <div className="flex items-center gap-1 text-xs text-gray-600">
-                        <MapPin size={12} />
-                        {session.location}
+                      <div className="space-y-2.5">
+                        {sessions.map((session) => (
+                          <div key={session.category + session.day + session.time + session.location} className="ligne" style={{ backgroundColor: `${session.color}16` }}>
+                            <div className="flex items-center gap-2.5 font-bold text-encre">
+                              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: session.color }} />
+                              {session.category}
+                            </div>
+                            <div className="mt-0.5 tabular-nums text-encre">
+                              {activeFilter === 'location' ? `${session.day} - ${session.time}` : session.time}
+                            </div>
+                            {activeFilter === 'day' && <Lieu nom={session.location} />}
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  )
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
 
-        {activeFilter === 'day' && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Object.entries(getSessionsByFilter() as Record<string, any[]>).map(([day, sessions]) => (
-              sessions.length > 0 && (
-                <div key={day} className="bg-white rounded-2xl p-8 shadow-lg">
-                  <h3 className="text-xl font-bold mb-6 text-gray-900 border-b pb-2">{day}</h3>
-                  <div className="space-y-4">
-                    {sessions.map((session, index) => (
-                      <div
-                        key={index}
-                        className="p-4 rounded-lg border-l-4"
-                        style={{
-                          backgroundColor: `${session.color}10`,
-                          borderLeftColor: session.color
-                        }}
-                      >
-                        <div className="font-semibold text-gray-900 mb-1">{session.category}</div>
-                        <div className="text-sm text-gray-600 mb-1">{session.time}</div>
-                        <div className="flex items-center gap-1 text-xs text-gray-600">
-                          <MapPin size={12} />
-                          {session.location}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            ))}
+            {((activeFilter !== 'all' && Object.keys(getSessionsByFilter()).length === 0) ||
+              (activeFilter === 'all' && getFilteredData().length === 0)) && (
+              <div className="py-12 text-center">
+                <p className="mb-6 text-lg">Aucun cours trouvé avec ces filtres</p>
+                <button type="button" onClick={resetFilters} className="btn">
+                  Voir tous les cours
+                </button>
+              </div>
+            )}
           </div>
-        )}
 
-        {activeFilter === 'location' && (
-          <div className="grid md:grid-cols-3 gap-8">
-            {Object.entries(getSessionsByFilter() as Record<string, any[]>).map(([location, sessions]) => (
-              sessions.length > 0 && (
-                <div key={location} className="bg-white rounded-2xl p-8 shadow-lg">
-                  <div className="flex items-center gap-2 mb-6">
-                    <MapPin size={20} className="text-yellow-600" />
-                    <h3 className="text-xl font-bold text-gray-900">{location}</h3>
-                  </div>
-                  <div className="space-y-4">
-                    {sessions.map((session, index) => (
-                      <div
-                        key={index}
-                        className="p-4 rounded-lg border-l-4"
-                        style={{
-                          backgroundColor: `${session.color}10`,
-                          borderLeftColor: session.color
-                        }}
-                      >
-                        <div className="font-semibold text-gray-900 mb-1">{session.category}</div>
-                        <div className="text-sm text-gray-600 mb-1">{session.day} - {session.time}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            ))}
-          </div>
-        )}
-
-        {((activeFilter !== 'all' && Object.keys(getSessionsByFilter()).length === 0) ||
-          (activeFilter === 'all' && getFilteredData().length === 0)) && (
-          <div className="text-center py-12">
-            <div className="text-gray-400 text-lg mb-4">Aucun cours trouvé avec ces filtres</div>
-            <button
-              onClick={resetFilters}
-              className="px-6 py-3 bg-yellow-600 text-white font-semibold rounded-lg hover:bg-black transition-all duration-300"
-            >
-              Voir tous les cours
-            </button>
-          </div>
-        )}
-
-        <div
-          className="mt-12 p-6 rounded-2xl border-l-4"
-          style={{ backgroundColor: '#2563eb10', borderLeftColor: '#2563eb' }}
-        >
-          <div className="flex items-start gap-3">
-            <Clock size={20} className="mt-1 flex-shrink-0" style={{ color: '#2563eb' }} />
-            <div>
-              <h4 className="font-bold text-gray-900 mb-2">
-                Nouveau : préparation physique en circuit training
-              </h4>
-              <p className="text-gray-700 text-sm">
-                Tous les vendredis à Villeneuve-lès-Béziers, le cours Ados & Adultes débute par une
-                séance de préparation physique en circuit training de 19h30 à 20h30, suivie de judo
-                de 20h30 à 21h00. Cette première heure est ouverte à tous les judokas minimes et
-                plus (nés en 2014 et avant), <strong>et aussi aux parents des judokas</strong> qui
-                souhaitent pratiquer une activité physique en famille — et il est tout à fait
-                possible de venir uniquement pour la préparation physique, sans enchaîner sur le judo.
-              </p>
-            </div>
-          </div>
+          <Note icone={<Dumbbell size={26} aria-hidden="true" />} className="mt-12 lg:mt-16">
+            <h4 className="titre-carte mb-2">Nouveau : préparation physique en circuit training</h4>
+            <p>
+              Tous les vendredis à Villeneuve-lès-Béziers, le cours Ados & Adultes débute par une
+              séance de préparation physique en circuit training de 19h30 à 20h30, suivie de judo
+              de 20h30 à 21h00. Cette première heure est ouverte à tous les judokas minimes et
+              plus (nés en 2014 et avant), <strong className="text-encre">et aussi aux parents des judokas</strong> qui
+              souhaitent pratiquer une activité physique en famille — et il est tout à fait
+              possible de venir uniquement pour la préparation physique, sans enchaîner sur le judo.
+            </p>
+          </Note>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 

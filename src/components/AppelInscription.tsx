@@ -5,9 +5,23 @@ import { Cathedrale, Cypres } from './dojo/Biterrois';
 import Mots from './dojo/Mots';
 import Reveal from './dojo/Reveal';
 
-const AppelInscription = () => (
+interface AppelInscriptionProps {
+  titre?: string;
+  description?: string;
+  /** Couleur de la section qui précède. */
+  fond?: string;
+  /** Boutons, par défaut inscription et téléphone. */
+  children?: React.ReactNode;
+}
+
+const AppelInscription = ({
+  titre = 'Envie de nous rejoindre ?',
+  description = "Venez découvrir le judo à l'AJBB, quel que soit votre âge ou votre niveau.",
+  fond = 'bg-surface',
+  children,
+}: AppelInscriptionProps) => (
   <section className="relative -mt-16 overflow-hidden lg:-mt-32">
-    <svg data-defile className="block h-56 w-full bg-surface sm:h-72 lg:h-[400px]" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <svg data-defile className={`block h-56 w-full sm:h-72 lg:h-[400px] ${fond}`} viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <g className="emerge" style={{ '--haut': 220 } as React.CSSProperties}>
       <circle cx="800" cy="200" r="116" fill="#fbd98b" />
       <g fill="none" stroke="#dca544" strokeWidth=".9">
@@ -35,20 +49,24 @@ const AppelInscription = () => (
     <div className="-mt-px bg-[var(--dune)]">
       <Reveal className="conteneur pb-28 pt-4 text-center text-encre sm:pb-36 lg:pb-52">
         <h2 className="text-[2.25rem] font-bold leading-[1.08] tracking-[-0.015em] lg:text-[3.75rem]">
-          <Mots texte="Envie de nous rejoindre ?" />
+          <Mots texte={titre} />
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg font-medium lg:text-xl">
-          Venez découvrir le judo à l'AJBB, quel que soit votre âge ou votre niveau.
+          {description}
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <a href="/inscription" className="btn btn-encre min-h-[58px] px-9">
-            <Calendar size={20} aria-hidden="true" />
-            S'inscrire
-          </a>
-          <a href="tel:0645880184" className="btn btn-blanc min-h-[58px] px-9">
-            <Phone size={20} aria-hidden="true" />
-            Nous contacter
-          </a>
+          {children ?? (
+            <>
+              <a href="/inscription" className="btn btn-encre min-h-[58px] px-9">
+                <Calendar size={20} aria-hidden="true" />
+                S'inscrire
+              </a>
+              <a href="tel:0645880184" className="btn btn-blanc min-h-[58px] px-9">
+                <Phone size={20} aria-hidden="true" />
+                Nous contacter
+              </a>
+            </>
+          )}
         </div>
       </Reveal>
     </div>

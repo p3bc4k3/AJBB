@@ -53,3 +53,8 @@ export const objectifs = [
     description: "Se perfectionner techniquement, pratiquer en loisir ou se préparer aux compétitions pour les volontaires.",
   },
 ];
+
+export const enseignants = [
+  { nom: 'Jean', role: 'Enseignant', tel: '0645880184', affichage: '06 45 88 01 84' },
+  { nom: 'Lucie', role: 'Enseignante', tel: '0699550104', affichage: '06 99 55 01 04' },
+];

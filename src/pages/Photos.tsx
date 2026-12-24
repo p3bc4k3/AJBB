@@ -1,17 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, Image as ImageIcon, Newspaper } from 'lucide-react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import PageDojo from '../components/dojo/PageDojo';
+import Banniere from '../components/dojo/Banniere';
+import { SoleilAttente } from '../components/dojo/Cadre';
+import Choix from '../components/dojo/Choix';
+import Couverture from '../components/dojo/Couverture';
+import Note from '../components/dojo/Note';
+import Reveal from '../components/dojo/Reveal';
+import Vague from '../components/dojo/Vague';
+import AppelInscription from '../components/AppelInscription';
 import PhotoGallery from '../components/PhotoGallery';
 import Videos from '../components/Videos';
-import CtaBanner from '../components/CtaBanner';
 import { loadAlbums, Album } from '../utils/albums';
+
+type Onglet = 'photos' | 'actualites';
+
+const ONGLETS: { cle: Onglet; label: string; icone: React.ReactNode }[] = [
+  { cle: 'photos', label: 'Photos', icone: <ImageIcon size={18} aria-hidden="true" /> },
+  { cle: 'actualites', label: 'Actualités', icone: <Newspaper size={18} aria-hidden="true" /> },
+];
+
+const LienReseau = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-bold text-encre underline decoration-or decoration-2 underline-offset-4 [overflow-wrap:anywhere] hover:text-or-fonce"
+  >
+    {children}
+  </a>
+);
 
 const Photos = () => {
   const [albums, setAlbums] = useState<Album[]>([]);
   const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'photos' | 'actualites'>('photos');
+  const [activeTab, setActiveTab] = useState<Onglet>('photos');
 
   useEffect(() => {
     try {
@@ -24,172 +48,100 @@ const Photos = () => {
     }
   }, []);
 
+  const ouvrirAlbum = (album: Album | null) => {
+    setSelectedAlbum(album);
+    window.scrollTo(0, 0);
+  };
+
   if (selectedAlbum) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Header />
-        <main className="max-w-6xl mx-auto px-5 py-12 pt-32">
-          <PhotoGallery album={selectedAlbum} onBack={() => setSelectedAlbum(null)} />
-        </main>
-        <Footer />
-      </div>
+      <PageDojo key={selectedAlbum.id}>
+        <PhotoGallery album={selectedAlbum} onBack={() => ouvrirAlbum(null)} />
+      </PageDojo>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      <main className="max-w-6xl mx-auto px-5 py-12 pt-32">
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Camera className="w-10 h-10 text-yellow-600" />
-            <h1 className="text-4xl font-black text-gray-900">Photos & Actualités</h1>
-          </div>
-          <p className="text-lg text-gray-600">
-            Revivez les meilleurs moments du club en images
-          </p>
-        </div>
+    <PageDojo key="albums">
+      <Banniere titre="Photos & Actualités" intro="Revivez les meilleurs moments du club en images" decor="pagode" />
 
-        <div className="flex justify-center gap-3 mb-12">
-          <button
-            onClick={() => setActiveTab('photos')}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold transition-all duration-300 ${
-              activeTab === 'photos'
-                ? 'bg-yellow-600 text-white shadow-lg'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
-          >
-            <ImageIcon size={18} />
-            Photos
-          </button>
-          <button
-            onClick={() => setActiveTab('actualites')}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold transition-all duration-300 ${
-              activeTab === 'actualites'
-                ? 'bg-yellow-600 text-white shadow-lg'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
-          >
-            <Newspaper size={18} />
-            Actualités
-          </button>
-        </div>
+      <section className="section bg-surface">
+        <Vague className="text-surface" />
+        <div className="conteneur">
+          <Choix options={ONGLETS} valeur={activeTab} onChange={setActiveTab} className="mx-auto mb-12 lg:mb-16" />
 
-        {activeTab === 'actualites' ? (
-          <>
-            <Videos />
-            <div className="mt-12 p-6 bg-blue-50 rounded-2xl border-l-4 border-blue-500">
-              <div className="flex items-start gap-3">
-                <Newspaper size={20} className="text-blue-600 mt-1 flex-shrink-0" />
-                <div>
-                  <h4 className="font-bold text-blue-900 mb-2">Suivez-nous</h4>
-                  <p className="text-blue-800 text-sm">
+          <div key={activeTab} className="arrivee">
+            {activeTab === 'actualites' ? (
+              <>
+                <Videos />
+                <Note icone={<Newspaper size={26} aria-hidden="true" />} className="mt-14">
+                  <h4 className="titre-carte mb-2">Suivez-nous</h4>
+                  <p>
                     Retrouvez toute notre actualité sur{' '}
-                    <a
-                      href="https://www.facebook.com/groups/226073905995315"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline font-semibold"
-                    >
-                      Facebook
-                    </a>
-                    , TikTok{' '}
-                    <a
-                      href="https://www.tiktok.com/@ajbb707"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline font-semibold"
-                    >
-                      @ajbb707
-                    </a>{' '}
-                    et Instagram{' '}
-                    <a
-                      href="https://www.instagram.com/alliance_judo_bassin_biterrois/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline font-semibold"
-                    >
+                    <LienReseau href="https://www.facebook.com/groups/226073905995315">Facebook</LienReseau>, TikTok{' '}
+                    <LienReseau href="https://www.tiktok.com/@ajbb707">@ajbb707</LienReseau> et Instagram{' '}
+                    <LienReseau href="https://www.instagram.com/alliance_judo_bassin_biterrois/">
                       @alliance_judo_bassin_biterrois
-                    </a>
+                    </LienReseau>
                     .
                   </p>
+                </Note>
+              </>
+            ) : loading ? (
+              <div className="py-12 text-center">
+                <div className="flex justify-center">
+                  <SoleilAttente />
                 </div>
+                <p className="mt-4">Chargement des albums...</p>
               </div>
-            </div>
-          </>
-        ) : loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-600"></div>
-            <p className="mt-4 text-gray-600">Chargement des albums...</p>
-          </div>
-        ) : albums.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
-            <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun album disponible</h3>
-            <p className="text-gray-600">
-              Les photos seront bientôt disponibles. Revenez plus tard pour découvrir nos albums.
-            </p>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {albums.map((album) => (
-              <div
-                key={album.id}
-                onClick={() => setSelectedAlbum(album)}
-                className="bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group"
-              >
-                <div className="relative aspect-video overflow-hidden bg-gray-100">
-                  <img
-                    src={album.coverPhoto}
-                    alt={album.displayName}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute bottom-4 left-4 right-4 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                    <div className="flex items-center gap-2 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <ImageIcon size={16} />
-                      <span>{album.photos.length} photo{album.photos.length > 1 ? 's' : ''}</span>
+            ) : albums.length === 0 ? (
+              <div className="mx-auto max-w-xl py-12 text-center">
+                <span className="pastille mx-auto mb-6">
+                  <ImageIcon size={28} aria-hidden="true" />
+                </span>
+                <h3 className="titre-carte mb-2">Aucun album disponible</h3>
+                <p>Les photos seront bientôt disponibles. Revenez plus tard pour découvrir nos albums.</p>
+              </div>
+            ) : (
+              <div className="grid gap-x-7 gap-y-12 sm:grid-cols-2">
+                {albums.map((album, index) => (
+                  <Reveal key={album.id} rang={index % 2} effet="grandit">
+                    <div className="zoom group relative cursor-pointer" onClick={() => ouvrirAlbum(album)}>
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[48px]">
+                        <Couverture album={album} />
+                      </div>
+                      <h3 className="titre-carte mt-5 transition-colors duration-200 group-hover:text-or-fonce">
+                        {/* Le bouton couvre toute la vignette pour le clavier et les lecteurs d'écran. */}
+                        <button type="button" className="text-left after:absolute after:inset-0">{album.displayName}</button>
+                      </h3>
+                      <p className="mt-1 flex items-center gap-2">
+                        <ImageIcon size={18} aria-hidden="true" />
+                        {album.photos.length} photo{album.photos.length > 1 ? 's' : ''}
+                      </p>
                     </div>
-                  </div>
-                </div>
-
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-yellow-600 transition-colors duration-200">
-                    {album.displayName}
-                  </h3>
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <ImageIcon size={16} />
-                    <span>{album.photos.length} photo{album.photos.length > 1 ? 's' : ''}</span>
-                  </div>
-                </div>
+                  </Reveal>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        )}
 
-        {activeTab === 'photos' && (
-          <div className="mt-12 p-6 bg-blue-50 rounded-2xl border-l-4 border-blue-500">
-            <div className="flex items-start gap-3">
-              <Camera size={20} className="text-blue-600 mt-1 flex-shrink-0" />
-              <div>
-                <h4 className="font-bold text-blue-900 mb-2">À propos des photos</h4>
-                <p className="text-blue-800 text-sm">
-                  Retrouvez ici les photos des événements marquants du club : remises de grade,
-                  stages, compétitions et moments conviviaux. Les albums sont régulièrement mis à jour.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+          {activeTab === 'photos' && (
+            <Note icone={<Camera size={26} aria-hidden="true" />} className="mt-14 lg:mt-20">
+              <h4 className="titre-carte mb-2">À propos des photos</h4>
+              <p>
+                Retrouvez ici les photos des événements marquants du club : remises de grade,
+                stages, compétitions et moments conviviaux. Les albums sont régulièrement mis à jour.
+              </p>
+            </Note>
+          )}
+        </div>
+      </section>
 
-        <CtaBanner
-          title="Envie de vivre ces moments avec nous ?"
-          description="Rejoignez l'AJBB et participez aux prochains entraînements, stages et événements du club."
-        />
-      </main>
-      <Footer />
-    </div>
+      <AppelInscription
+        titre="Envie de vivre ces moments avec nous ?"
+        description="Rejoignez l'AJBB et participez aux prochains entraînements, stages et événements du club."
+      />
+    </PageDojo>
   );
 };
 

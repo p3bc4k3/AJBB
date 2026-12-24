@@ -1,11 +1,35 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Clock, AlertCircle, Calendar as CalendarIcon, MapPin, Filter } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, ExternalLink, Clock, AlertCircle, Calendar as CalendarIcon, MapPin, Filter, Users } from 'lucide-react';
 import { events, Event, AGE_TAGS, EVENT_TAGS, eventMatchesAgeTag, eventMatchesEventTag } from '../../events';
-import { holidays, isHoliday, Holiday } from '../../holidays';
+import { holidays, isHoliday } from '../../holidays';
+import Banniere from './dojo/Banniere';
+import { ChampDate, Liste } from './dojo/Champ';
+import Glisseur from './dojo/Glisseur';
+import Reveal from './dojo/Reveal';
+import Vague from './dojo/Vague';
+
+type TypeEvenement = Event['type'] | 'holiday';
+type Evenement = Omit<Event, 'type'> & { type: TypeEvenement };
+
+// `couleur` pour les repères, `fond` et `texte` pour les étiquettes.
+const TYPES: Record<TypeEvenement, { label: string; couleur: string; fond: string; texte: string }> = {
+  holiday: { label: 'Vacances', couleur: '#f97316', fond: '#fdebd8', texte: '#8f3d06' },
+  competition: { label: 'Compétition', couleur: '#ef4444', fond: '#fde8e6', texte: '#a51b1b' },
+  training: { label: 'Stage', couleur: '#3b82f6', fond: '#e4ecfd', texte: '#1e40af' },
+  event: { label: 'Événement', couleur: '#ca8a04', fond: '#fdf0c8', texte: '#7a4a08' },
+};
+
+const LEGENDE: { type: TypeEvenement; label: string }[] = [
+  { type: 'holiday', label: 'Vacances scolaires' },
+  { type: 'competition', label: 'Compétitions' },
+  { type: 'training', label: 'Stages' },
+  { type: 'event', label: 'Événements' },
+];
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [sens, setSens] = useState<'prev' | 'next' | null>(null);
   const [selectedAgeTag, setSelectedAgeTag] = useState<string>('all');
   const [selectedEventTag, setSelectedEventTag] = useState<string>('all');
 
@@ -271,560 +295,341 @@ const Calendar = () => {
 
   const renderRegistrationButton = (event: Event) => {
     if (!event.registrationDeadline || !event.registrationUrl) return null;
-    
+
     const eventStatus = getEventStatus(event);
-    
+
     // Masquer les inscriptions pour les événements d'aujourd'hui ou passés
     if (eventStatus === 'today' || eventStatus === 'past') return null;
-    
+
     const status = getRegistrationStatus(event);
-    
+
     if (status === 'closed') {
       return (
-        <div className="flex items-center gap-2 text-red-600 text-sm mt-3 p-3 bg-red-50 rounded-lg border border-red-200">
-          <AlertCircle size={14} />
-          <span className="font-medium">Inscriptions fermées</span>
-        </div>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#fde8e6] px-4 py-2 text-base font-bold text-[#a51b1b]">
+          <AlertCircle size={18} aria-hidden="true" />
+          Inscriptions fermées
+        </p>
       );
     }
-    
-    if (status === 'lastDay') {
-      return (
-        <div className="mt-3">
-          <div className="flex items-center gap-2 text-orange-700 text-sm mb-3 p-2 bg-orange-50 rounded-lg border border-orange-200">
-            <AlertCircle size={12} />
-            <span className="font-medium">⚠️ Dernier jour pour s'inscrire !</span>
+
+    return (
+      <>
+        {status === 'lastDay' && (
+          <p className="mt-3 flex w-fit items-center gap-2 rounded-full bg-[#fdebd8] px-4 py-2 text-base font-bold text-[#8f3d06]">
+            <AlertCircle size={18} aria-hidden="true" />
+            Dernier jour pour s'inscrire !
+          </p>
+        )}
+        <button type="button" onClick={() => handleRegistration(event)} className="btn mt-3 min-h-[46px] px-6">
+          <ExternalLink size={18} aria-hidden="true" />
+          S'inscrire
+        </button>
+      </>
+    );
+  };
+
+  const renderInscription = (event: Event) => (
+    <div className="mt-3">
+      {getEventStatus(event) === 'future' && event.registrationDeadline && (
+        <>
+          <p className="flex items-center gap-2 text-base">
+            <Clock size={16} aria-hidden="true" className="shrink-0" />
+            Inscription avant le {event.registrationDeadline.toLocaleDateString('fr-FR')}
+          </p>
+          {renderRegistrationButton(event)}
+        </>
+      )}
+      {getEventStatus(event) === 'past' && (
+        <p className="flex items-center gap-2 text-base font-bold">
+          <Clock size={16} aria-hidden="true" />
+          Événement terminé
+        </p>
+      )}
+    </div>
+  );
+
+  const renderEvenement = (event: Evenement, index: number, avecDate = false, categorie = 'Catégorie: ') => {
+    const { label, couleur, fond, texte } = TYPES[event.type];
+    return (
+      <div key={index} className="flex gap-4 rounded-[28px] bg-papier p-5 sm:gap-5 sm:p-6">
+        {avecDate ? (
+          <div className="galet flex h-16 w-16 shrink-0 flex-col items-center justify-center leading-none [animation:none]" style={{ backgroundColor: fond, color: texte }}>
+            <div className="text-2xl font-bold">{event.date.getDate()}</div>
+            <div className="mt-0.5 text-xs font-bold uppercase">{monthNames[event.date.getMonth()].slice(0, 3)}</div>
           </div>
-          <button
-            onClick={() => handleRegistration(event)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 transition-all duration-300 transform hover:-translate-y-1 shadow-lg"
-          >
-            <ExternalLink size={14} />
-            S'inscrire
-          </button>
+        ) : (
+          <span aria-hidden="true" className="mt-2 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: couleur }} />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h4 className="text-lg font-bold leading-snug text-encre">{event.title}</h4>
+            <span className="rounded-full px-3 py-0.5 text-sm font-bold" style={{ backgroundColor: fond, color: texte }}>
+              {label}
+            </span>
+          </div>
+          <p className="text-base">{event.description}</p>
+          {event.category && (
+            <p className="mt-1 flex items-start gap-2 text-base">
+              {!categorie && <Users size={16} aria-hidden="true" className="mt-1 shrink-0" />}
+              <span>{categorie}{event.category}</span>
+            </p>
+          )}
+          {event.location && (
+            <a
+              href={event.locationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] w-fit items-center gap-2 text-base font-medium text-encre underline decoration-or underline-offset-4 transition-colors hover:text-or-fonce"
+            >
+              <MapPin size={16} aria-hidden="true" className="shrink-0" />
+              {event.location}
+            </a>
+          )}
+          {event.type !== 'holiday' && event.registrationDeadline && renderInscription(event as Event)}
         </div>
-      );
-    }
-    
+      </div>
+    );
+  };
+
+  const changerDeMois = (direction: 'prev' | 'next') => {
+    setSens(direction);
+    navigateMonth(direction);
+  };
+
+  const choisi =
+    selectedDate?.getMonth() === currentDate.getMonth() && selectedDate?.getFullYear() === currentDate.getFullYear()
+      ? selectedDate.getDate()
+      : null;
+
+  const renderJour = (day: number | null, index: number) => {
+    if (!day) return <span key={index} />;
+
+    const vacances = getHolidayForDay(day);
+    const colonne = index % 7;
+    const debut = colonne === 0 || !getHolidayForDay(day - 1);
+    const fin = colonne === 6 || !getHolidayForDay(day + 1);
+    const jour = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+    const evenementsMultiples = getMultiDayEventsForDay(day);
+    const pointVisible = vacances
+      ? events.some((event) => !evenementsMultiples.includes(event) && event.date.toDateString() === jour.toDateString())
+      : hasEvent(day);
+    const typeDuJour = getEventTypeForDay(day);
+
     return (
       <button
-        onClick={() => handleRegistration(event)}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white text-sm font-medium rounded-lg hover:bg-black transition-all duration-300 transform hover:-translate-y-1 shadow-lg mt-3"
+        key={index}
+        type="button"
+        aria-pressed={choisi === day}
+        aria-label={jour.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        onClick={() => handleDayClick(day)}
+        className="group relative flex h-14 items-center justify-center rounded-2xl sm:h-16"
       >
-        <ExternalLink size={14} />
-        S'inscrire
+        {vacances && (
+          <span
+            aria-hidden="true"
+            className={`absolute inset-x-0 inset-y-1.5 -z-20 bg-[#fdebd8] ${debut ? 'rounded-l-full' : ''} ${fin ? 'rounded-r-full' : ''}`}
+          />
+        )}
+        <span
+          data-glisse={`jour-${day}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-full text-base tabular-nums transition-[color,box-shadow] duration-300 group-hover:shadow-[inset_0_0_0_1.5px_var(--or)] ${
+            choisi === day ? 'font-bold text-white' : isToday(day) ? 'bg-[var(--dune)] font-bold text-encre' : 'text-encre'
+          }`}
+        >
+          {day}
+        </span>
+
+        {/* Lignes pour événements multi-jours */}
+        {evenementsMultiples.map((event, rang) => {
+          const position = getEventPosition(day, event);
+          if (!position) return null;
+          return (
+            <span
+              key={rang}
+              aria-hidden="true"
+              className={`pointer-events-none absolute h-1 ${position.isStart ? 'rounded-l-full' : ''} ${position.isEnd ? 'rounded-r-full' : ''}`}
+              style={{
+                backgroundColor: TYPES[event.type].couleur,
+                left: position.isStart ? '30%' : 0,
+                right: position.isEnd ? '30%' : 0,
+                top: `${1 + rang * 6}px`,
+              }}
+            />
+          );
+        })}
+
+        {pointVisible && (
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0 h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-150"
+            style={{ backgroundColor: TYPES[typeDuJour && typeDuJour !== 'holiday' ? typeDuJour : 'event'].couleur }}
+          />
+        )}
       </button>
     );
   };
 
-  const renderEventStatus = (event: Event) => {
-    const eventStatus = getEventStatus(event);
-    
-    if (eventStatus === 'past') {
-      return (
-        <div className="flex items-center gap-2 text-gray-500 text-sm mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <Clock size={14} />
-          <span className="font-medium">Événement terminé</span>
-        </div>
-      );
-    }
-    
-    return null;
-  };
+  const aVenir = getUpcomingEvents();
 
   return (
-    <section id="calendrier" className="py-20">
-      <div className="max-w-6xl mx-auto px-5">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-black mb-4 text-gray-900">Calendrier</h1>
-          <p className="text-lg text-gray-600">Événements à venir et dates importantes</p>
-        </div>
+    <div id="calendrier">
+      <Banniere titre="Calendrier" intro="Événements à venir et dates importantes" decor="cathedrale" />
 
-        <div className="mb-8 p-4 bg-orange-50 rounded-lg border border-orange-200 text-center text-sm text-orange-800">
-          Les dates de ce calendrier sont <strong>prévisionnelles</strong> et peuvent évoluer. Les grands
-          événements du club sont annoncés officiellement sur notre communauté WhatsApp.
-        </div>
+      <section className="section bg-surface">
+        <Vague className="text-surface" />
+        <div className="conteneur">
+          <p className="mx-auto mb-10 max-w-3xl rounded-[28px] bg-[#fdf0c8] px-6 py-5 text-center text-base text-encre lg:mb-14">
+            Les dates de ce calendrier sont <strong>prévisionnelles</strong> et peuvent évoluer. Les grands
+            événements du club sont annoncés officiellement sur notre communauté WhatsApp.
+          </p>
 
-        {/* Événements du jour - Version discrète */}
-        {getTodayEvents().length > 0 && (
-          <div className="mb-8 bg-yellow-50 rounded-xl p-6 shadow-sm border border-yellow-200">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center">
-                <CalendarIcon size={16} className="text-white" />
+          {getTodayEvents().length > 0 && (
+            <div className="mb-12 rounded-[36px] bg-[#fdf0c8] p-6 sm:p-9">
+              <div className="mb-6 flex items-center gap-5">
+                <span className="pastille shrink-0 !bg-surface">
+                  <CalendarIcon size={26} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="titre-carte">Aujourd'hui</h3>
+                  <p className="text-encre">
+                    {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">Aujourd'hui</h3>
-                <p className="text-sm text-yellow-700">
-                  {new Date().toLocaleDateString('fr-FR', { 
-                    weekday: 'long', 
-                    day: 'numeric',
-                    month: 'long'
-                  })}
-                </p>
-              </div>
+              <div className="space-y-3">{getTodayEvents().map((event, index) => renderEvenement(event, index, false, ''))}</div>
             </div>
-            
-            <div className="space-y-3">
-              {getTodayEvents().map((event, index) => (
-                <div key={index} className={`p-4 bg-white rounded-lg shadow-sm border-l-4 hover:shadow-md transition-all duration-200 ${
-                  event.type === 'competition' ? 'border-red-500' : 
-                  event.type === 'training' ? 'border-blue-500' : 
-                  'border-yellow-600'
-                }`}>
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-semibold text-gray-900">{event.title}</h4>
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                          event.type === 'competition' ? 'bg-red-100 text-red-700' : 
-                          event.type === 'training' ? 'bg-blue-100 text-blue-700' : 
-                          'bg-yellow-100 text-yellow-700'
-                        }`}>
-                          {event.type === 'competition' ? 'Compétition' : 
-                           event.type === 'training' ? 'Stage' : 
-                           'Événement'}
-                        </span>
-                      </div>
-                      
-                      <p className="text-sm text-gray-600 mb-2">{event.description}</p>
-                      
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        {event.category && (
-                          <span className="flex items-center gap-1">
-                            👥 {event.category}
-                          </span>
-                        )}
-                        
-                        {event.location && (
-                          <a
-                            href={event.locationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors duration-200"
-                          >
-                            <MapPin size={12} />
-                            {event.location}
-                          </a>
-                        )}
-                      </div>
-                      
-                      {event.registrationDeadline && (
-                        <div className="mt-3 pt-3 border-t border-gray-100">
-                          {getEventStatus(event) === 'future' && (
-                            <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                              <Clock size={12} />
-                              <span>
-                                Inscription avant le {event.registrationDeadline.toLocaleDateString('fr-FR')}
-                              </span>
-                            </div>
-                          )}
-                          {getEventStatus(event) === 'future' && renderRegistrationButton(event)}
-                          {getEventStatus(event) === 'past' && renderEventStatus(event)}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          )}
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Calendar */}
-          <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-            <div className="bg-yellow-600 text-white p-6 flex items-center justify-between">
-              <button
-                onClick={() => navigateMonth('prev')}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors duration-200"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <h3 className="text-xl font-bold">
-                {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
-              </h3>
-              <button
-                onClick={() => navigateMonth('next')}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors duration-200"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-7">
-              {dayHeaders.map(day => (
-                <div key={day} className="bg-gray-100 p-4 text-center font-semibold text-gray-600 text-sm">
-                  {day}
-                </div>
-              ))}
-              
-              {getDaysInMonth().map((day, index) => (
-                <div
-                  key={index}
-                  onClick={() => handleDayClick(day || 0)}
-                  className={`aspect-square flex items-center justify-center border border-gray-200 relative cursor-pointer hover:bg-gray-50 transition-colors duration-200 overflow-hidden ${
-                    !day ? 'text-gray-300' : ''
-                  } ${
-                    isToday(day || 0) ? 'bg-yellow-600 text-white font-bold' : ''
-                  } ${
-                    selectedDate && day && selectedDate.toDateString() === new Date(currentDate.getFullYear(), currentDate.getMonth(), day).toDateString() 
-                      ? 'ring-2 ring-yellow-600 bg-yellow-50' : ''
-                  } ${
-                    getHolidayForDay(day || 0) ? 'bg-orange-50' : ''
-                  }`}
-                >
-                  {/* Lignes pour événements multi-jours */}
-                  {day && getMultiDayEventsForDay(day).map((event, eventIndex) => {
-                    const position = getEventPosition(day, event);
-                    if (!position || !position.hasMultipleDays) return null;
-                    
-                    const eventColor = event.type === 'competition' ? '#ef4444' : 
-                                     event.type === 'training' ? '#3b82f6' : 
-                                     '#eab308';
-                    
-                    return (
-                      <div key={eventIndex} className="absolute inset-0 pointer-events-none">
-                        {/* Ligne horizontale en haut */}
-                        <div 
-                          className="absolute top-1 h-1 opacity-80 rounded-full"
-                          style={{
-                            backgroundColor: eventColor,
-                            left: position.isStart ? '50%' : '0%',
-                            right: position.isEnd ? '50%' : '0%',
-                            top: `${4 + eventIndex * 6}px`
-                          }}>
-                        </div>
-                        
-                        {/* Cercle de début */}
-                        {position.isStart && (
-                          <div 
-                            className="absolute w-2 h-2 rounded-full border border-white shadow-sm"
-                            style={{
-                              backgroundColor: eventColor,
-                              left: '50%',
-                              transform: 'translateX(-50%)',
-                              top: `${2 + eventIndex * 6}px`
-                            }}>
-                          </div>
-                        )}
-                        
-                        {/* Cercle de fin */}
-                        {position.isEnd && (
-                          <div 
-                            className="absolute w-2 h-2 rounded-full border border-white shadow-sm"
-                            style={{
-                              backgroundColor: eventColor,
-                              left: '50%',
-                              transform: 'translateX(-50%)',
-                              top: `${2 + eventIndex * 6}px`
-                            }}>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  
-                  {day}
-                  
-                  {/* Points d'événements */}
-                  {hasEvent(day || 0) && (
-                    <div className="absolute bottom-1 right-1">
-                      {!getHolidayForDay(day || 0) && (
-                        <div className={`w-2 h-2 rounded-full ${
-                          getEventTypeForDay(day || 0) === 'competition' ? 'bg-red-500' : 
-                          getEventTypeForDay(day || 0) === 'training' ? 'bg-blue-500' : 
-                          'bg-yellow-600'
-                        }`}></div>
-                      )}
-                      {getHolidayForDay(day || 0) && events.filter(event => !getMultiDayEventsForDay(day || 0).includes(event)).some(event => 
-                        event.date.toDateString() === new Date(currentDate.getFullYear(), currentDate.getMonth(), day || 0).toDateString()
-                      ) && (
-                        <div className={`w-2 h-2 rounded-full ${
-                          getEventTypeForDay(day || 0) === 'competition' ? 'bg-red-500' : 
-                          getEventTypeForDay(day || 0) === 'training' ? 'bg-blue-500' : 
-                          'bg-yellow-600'
-                        }`}></div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Upcoming Events */}
-          <div className="bg-white rounded-2xl p-8 shadow-lg">
-            {selectedDate ? (
-              <>
-                <h3 className="text-xl font-bold mb-6 text-gray-900">
-                  Événements du {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]} {selectedDate.getFullYear()}
-                </h3>
-                
-                <div className="space-y-4 mb-8">
-                  {getEventsForDate(selectedDate).length === 0 ? (
-                    <p className="text-center text-gray-500 py-4">
-                      Aucun événement prévu ce jour.
-                    </p>
-                  ) : (
-                    getEventsForDate(selectedDate).map((event, index) => (
-                      <div key={index} className={`p-6 bg-gray-50 rounded-lg border-l-4 ${
-                        event.type === 'holiday' ? 'border-orange-500' :
-                        event.type === 'competition' ? 'border-red-500' : 
-                        event.type === 'training' ? 'border-blue-500' : 
-                        'border-yellow-600'
-                      }`}>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-gray-900">{event.title}</h4>
-                            <span className={`px-2 py-1 text-xs rounded-full ${
-                              event.type === 'holiday' ? 'bg-orange-100 text-orange-700' :
-                              event.type === 'competition' ? 'bg-red-100 text-red-700' : 
-                              event.type === 'training' ? 'bg-blue-100 text-blue-700' : 
-                              'bg-yellow-100 text-yellow-700'
-                            }`}>
-                              {event.type === 'holiday' ? 'Vacances' :
-                              event.type === 'competition' ? 'Compétition' : 
-                               event.type === 'training' ? 'Stage' : 
-                               'Événement'}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-1">{event.description}</p>
-                          {event.category && (
-                            <p className="text-xs text-gray-500">Catégorie: {event.category}</p>
-                          )}
-                          
-                          {event.location && (
-                            <div className="mt-2">
-                              <a
-                                href={event.locationUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 transition-colors duration-200"
-                              >
-                                <MapPin size={12} />
-                                {event.location}
-                              </a>
-                            </div>
-                          )}
-                          
-                          {event.type !== 'holiday' && event.registrationDeadline && (
-                            <div className="mt-3 pt-3 border-t border-gray-200">
-                              {getEventStatus(event) === 'future' && (
-                                <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                                  <Clock size={12} />
-                                  <span>
-                                    Inscription avant le {event.registrationDeadline.toLocaleDateString('fr-FR')}
-                                  </span>
-                                </div>
-                              )}
-                              {getEventStatus(event) === 'future' && renderRegistrationButton(event)}
-                              {getEventStatus(event) === 'past' && renderEventStatus(event)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                <button
-                  onClick={() => setSelectedDate(null)}
-                  className="mb-6 px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200"
-                >
-                  ← Retour aux événements à venir
+          <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
+            <Reveal className="-mx-2 rounded-[32px] bg-papier p-3 shadow-[var(--ombre)] sm:mx-0 sm:p-7 lg:sticky lg:top-28 lg:rounded-[40px]">
+              <div className="mb-3 flex items-center justify-between">
+                <button type="button" aria-label="Mois précédent" onClick={() => changerDeMois('prev')} className="btn btn-doux h-12 w-12 !px-0">
+                  <ChevronLeft size={22} aria-hidden="true" />
                 </button>
-              </>
-            ) : (
-              <h3 className="text-xl font-bold mb-6 text-gray-900">Événements à venir</h3>
-            )}
-            
-            {!selectedDate && (
-              <>
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Filter size={18} className="text-yellow-600" />
-                    <h4 className="font-bold text-gray-900">Filtrer par catégorie</h4>
-                    {hasActiveTagFilters && (
-                      <button
-                        onClick={() => {
-                          setSelectedAgeTag('all');
-                          setSelectedEventTag('all');
-                          setFilterStartDate(defaultFilterStart);
-                          setFilterEndDate(defaultFilterEnd);
-                        }}
-                        className="ml-auto text-xs text-yellow-700 hover:text-black underline"
-                      >
-                        Réinitialiser
-                      </button>
+                <h3 className="titre-carte" aria-live="polite">
+                  {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+                </h3>
+                <button type="button" aria-label="Mois suivant" onClick={() => changerDeMois('next')} className="btn btn-doux h-12 w-12 !px-0">
+                  <ChevronRight size={22} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="overflow-hidden">
+                <div className="grid grid-cols-7 py-2 text-center text-[15px] font-bold">
+                  {dayHeaders.map((day) => (
+                    <div key={day}>{day}</div>
+                  ))}
+                </div>
+                {/* La clé rejoue le glissement à chaque changement de mois. */}
+                <div
+                  key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
+                  className={`relative isolate grid grid-cols-7 gap-y-1 pb-1 ${sens === 'next' ? 'mois-suivant' : sens === 'prev' ? 'mois-precedent' : ''}`}
+                >
+                  <Glisseur cible={choisi ? `jour-${choisi}` : null} className="-z-10 !bg-encre" />
+                  {getDaysInMonth().map(renderJour)}
+                </div>
+              </div>
+            </Reveal>
+
+            <div>
+              {selectedDate ? (
+                <div key={selectedDate.toDateString()} className="arrivee" aria-live="polite">
+                  <h3 className="titre-carte mb-6">
+                    Événements du {selectedDate.getDate()} {monthNames[selectedDate.getMonth()]} {selectedDate.getFullYear()}
+                  </h3>
+                  <div className="mb-7 space-y-4">
+                    {getEventsForDate(selectedDate).length === 0 ? (
+                      <p className="py-4">Aucun événement prévu ce jour.</p>
+                    ) : (
+                      getEventsForDate(selectedDate).map((event, index) => renderEvenement(event, index))
                     )}
                   </div>
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Âge</label>
-                      <select
-                        value={selectedAgeTag}
-                        onChange={(e) => setSelectedAgeTag(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
-                      >
+                  <button type="button" onClick={() => setSelectedDate(null)} className="btn btn-doux text-left">
+                    ← Retour aux événements à venir
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <h3 className="titre-carte mb-6">Événements à venir</h3>
+
+                  <div className="mb-7 rounded-[28px] bg-[#fdf0c8] p-6 sm:p-7">
+                    <div className="mb-4 flex min-h-[44px] flex-wrap items-center gap-x-3">
+                      <Filter size={20} aria-hidden="true" className="text-or-fonce" />
+                      <h4 className="font-bold text-encre">Filtrer par catégorie</h4>
+                      {hasActiveTagFilters && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedAgeTag('all');
+                            setSelectedEventTag('all');
+                            setFilterStartDate(defaultFilterStart);
+                            setFilterEndDate(defaultFilterEnd);
+                          }}
+                          className="hero-entree ml-auto min-h-[44px] font-bold text-encre underline decoration-or decoration-2 underline-offset-4"
+                        >
+                          Réinitialiser
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Liste label="Âge" valeur={selectedAgeTag} onChange={setSelectedAgeTag}>
                         <option value="all">Tous les âges</option>
                         {AGE_TAGS.map((tag) => (
                           <option key={tag} value={tag}>{tag}</option>
                         ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Type</label>
-                      <select
-                        value={selectedEventTag}
-                        onChange={(e) => setSelectedEventTag(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
-                      >
+                      </Liste>
+                      <Liste label="Type" valeur={selectedEventTag} onChange={setSelectedEventTag}>
                         <option value="all">Tous les types</option>
                         {EVENT_TAGS.map((tag) => (
                           <option key={tag} value={tag}>{tag}</option>
                         ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Du</label>
-                      <input
-                        type="date"
-                        value={filterStartDate}
-                        onChange={(e) => setFilterStartDate(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
-                      />
-                      <p className="text-xs text-gray-500 mt-1">{formatDateFr(filterStartDate)}</p>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Au</label>
-                      <input
-                        type="date"
-                        value={filterEndDate}
-                        onChange={(e) => setFilterEndDate(e.target.value)}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-600"
-                      />
-                      <p className="text-xs text-gray-500 mt-1">{formatDateFr(filterEndDate)}</p>
-                    </div>
-                  </div>
-                </div>
-
-              <div className="space-y-4">
-                {getUpcomingEvents().length === 0 ? (
-                  <p className="text-center text-gray-500 py-8">
-                    Aucun événement ne correspond à cette période/ce filtre.
-                  </p>
-                ) : (
-                  getUpcomingEvents().map((event, index) => (
-                    <div key={index} className={`p-6 bg-gray-50 rounded-lg border-l-4 ${
-                        event.type === 'holiday' ? 'border-orange-500' :
-                        event.type === 'competition' ? 'border-red-500' : 
-                        event.type === 'training' ? 'border-blue-500' : 
-                        'border-yellow-600'
-                      }`}>
-                      <div className="flex gap-4">
-                        <div className="text-center min-w-[60px]">
-                          <div className={`text-xl font-bold ${
-                            event.type === 'holiday' ? 'text-orange-500' :
-                            event.type === 'competition' ? 'text-red-500' : 
-                            event.type === 'training' ? 'text-blue-500' : 
-                            'text-yellow-600'
-                          }`}>
-                            {event.date.getDate()}
-                          </div>
-                          <div className="text-xs text-gray-600 uppercase">
-                            {monthNames[event.date.getMonth()].slice(0, 3)}
-                          </div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-gray-900">{event.title}</h4>
-                            <span className={`px-2 py-1 text-xs rounded-full ${
-                              event.type === 'holiday' ? 'bg-orange-100 text-orange-700' :
-                              event.type === 'competition' ? 'bg-red-100 text-red-700' : 
-                              event.type === 'training' ? 'bg-blue-100 text-blue-700' : 
-                              'bg-yellow-100 text-yellow-700'
-                            }`}>
-                              {event.type === 'holiday' ? 'Vacances' :
-                              event.type === 'competition' ? 'Compétition' : 
-                               event.type === 'training' ? 'Stage' : 
-                               'Événement'}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-1">{event.description}</p>
-                          {event.category && (
-                            <p className="text-xs text-gray-500 mb-2">Catégorie: {event.category}</p>
-                          )}
-                          
-                          {event.location && (
-                            <div className="mb-2">
-                              <a
-                                href={event.locationUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 transition-colors duration-200"
-                              >
-                                <MapPin size={12} />
-                                {event.location}
-                              </a>
-                            </div>
-                          )}
-                          
-                          {event.type !== 'holiday' && event.registrationDeadline && (
-                            <div className="mt-3 pt-3 border-t border-gray-200">
-                              {getEventStatus(event) === 'future' && (
-                                <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                                  <Clock size={12} />
-                                  <span>
-                                    Inscription avant le {event.registrationDeadline.toLocaleDateString('fr-FR')}
-                                  </span>
-                                </div>
-                              )}
-                              {getEventStatus(event) === 'future' && renderRegistrationButton(event)}
-                              {getEventStatus(event) === 'past' && renderEventStatus(event)}
-                            </div>
-                          )}
-                        </div>
+                      </Liste>
+                      <div>
+                        <ChampDate label="Du" valeur={filterStartDate} onChange={setFilterStartDate} />
+                        <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterStartDate)}</p>
+                      </div>
+                      <div>
+                        <ChampDate label="Au" valeur={filterEndDate} onChange={setFilterEndDate} />
+                        <p className="mt-1.5 pl-5 text-sm text-encre">{formatDateFr(filterEndDate)}</p>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-              </>
-            )}
-          </div>
-        </div>
+                  </div>
 
-        {/* Légende */}
-        <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-          <h4 className="font-semibold text-gray-900 mb-2">Légende</h4>
-          <div className="flex flex-wrap gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
-              <span>Vacances scolaires</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-              <span>Compétitions</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-              <span>Stages</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-yellow-600 rounded-full"></div>
-              <span>Événements</span>
+                  <div
+                    key={[selectedAgeTag, selectedEventTag, filterStartDate, filterEndDate].join('|')}
+                    aria-live="polite"
+                    className="arrivee space-y-4"
+                  >
+                    {aVenir.length === 0 ? (
+                      <p className="py-8 text-center">Aucun événement ne correspond à cette période/ce filtre.</p>
+                    ) : (
+                      aVenir.map((event, index) => renderEvenement(event, index, true))
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-            <p className="text-sm text-blue-800">
-              <strong>📝 Notes :</strong> Les événements sont basés sur le calendrier prévisionnel. 
-              Les dates et lieux peuvent être modifiés. Les vacances scolaires correspondent à la zone C (Académie de Montpellier).
-              <strong>Cliquez sur un jour</strong> pour voir les événements de cette date. Les inscriptions se font via le formulaire Google du club.
+
+          <Reveal className="mt-14 rounded-[28px] bg-papier p-6 sm:p-9 lg:mt-20 lg:rounded-[36px]">
+            <h4 className="titre-carte mb-4">Légende</h4>
+            <div className="flex flex-wrap gap-x-7 gap-y-2">
+              {LEGENDE.map(({ type, label }) => (
+                <div key={type} className="flex items-center gap-2.5 text-encre">
+                  <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ backgroundColor: TYPES[type].couleur }} />
+                  {label}
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 max-w-4xl text-base">
+              <strong className="text-encre">Notes :</strong> Les événements sont basés sur le calendrier prévisionnel.
+              Les dates et lieux peuvent être modifiés. Les vacances scolaires correspondent à la zone C (Académie de Montpellier).{' '}
+              <strong className="text-encre">Cliquez sur un jour</strong> pour voir les événements de cette date. Les inscriptions se font via le formulaire Google du club.
             </p>
-          </div>
+          </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 
