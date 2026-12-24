@@ -21,6 +21,8 @@ La page Photos a été ajoutée au site AJBB pour afficher des galeries photos o
 - Clic sur un album pour voir toutes ses photos
 - Grille responsive (2 colonnes mobile, 3 tablette, 4 desktop)
 - Lazy loading des images pour performances optimales
+- Vignettes de 480 px créées pendant `npm run build` (`scripts/vignettes.mjs`), originaux jamais modifiés
+- Photos de plus de 500 Ko servies en plein écran dans une version allégée
 
 ### 4. Lightbox
 - Clic sur une photo pour vue plein écran

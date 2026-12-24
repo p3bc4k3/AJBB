@@ -9,6 +9,7 @@ import Reveal from './dojo/Reveal';
 
 // La catégorie du planning (« Baby ») est le début du titre du club (« Baby judo (dès 3 ans) »).
 const pratiques = trainingSchedule.map(({ category, color }) => ({
+  lien: `/planning?categorie=${encodeURIComponent(category)}`,
   titre: objectifs.find(({ title }) => title.startsWith(category))?.title ?? category,
   color,
 }));
@@ -29,8 +30,8 @@ const Cours = () => (
       </TitreSection>
 
       <Reveal className="suite flex flex-wrap gap-3 lg:gap-4">
-        {pratiques.map(({ titre, color }) => (
-          <Link key={titre} to="/planning" className="btn btn-blanc px-6 lg:min-h-[60px] lg:px-8">
+        {pratiques.map(({ lien, titre, color }) => (
+          <Link key={titre} to={lien} className="btn btn-blanc px-6 lg:min-h-[60px] lg:px-8">
             <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: color }} />
             {titre}
           </Link>

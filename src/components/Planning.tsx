@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, Clock, Dumbbell, Filter, MapPin, Users } from 'lucide-react';
 import { trainingSchedule, Category, Session } from '../data/planning';
 import Banniere from './dojo/Banniere';
@@ -38,6 +39,13 @@ const Planning = () => {
   const [selectedDay, setSelectedDay] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [selectedBirthYear, setSelectedBirthYear] = useState<string>('all');
+
+  // Lien direct vers une catégorie, depuis les cartes de l'accueil.
+  const [parametres] = useSearchParams();
+  const demandee = parametres.get('categorie');
+  useEffect(() => {
+    if (trainingSchedule.some(({ category }) => category === demandee)) setSelectedCategory(demandee!);
+  }, [demandee]);
 
   const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   const locations = ['Villeneuve-lès-Béziers', 'Thézan-lès-Béziers', 'Sauvian'];

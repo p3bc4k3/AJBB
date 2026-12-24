@@ -35,7 +35,7 @@ const EnTete = () => {
   const [survolSousMenu, setSurvolSousMenu] = useState<string | null>(null);
   const [defile, setDefile] = useState(false);
   const [cachee, setCachee] = useState(false);
-  const [lieuxVisibles, setLieuxVisibles] = useState(false);
+  const [section, setSection] = useState<'lieux' | 'contact' | null>(null);
   const enTeteRef = useRef<HTMLElement>(null);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
   const ouvertAuSurvol = useRef(false);
@@ -47,7 +47,7 @@ const EnTete = () => {
     setGroupeOuvert(null);
   };
 
-  // Fond de l'en-tête, retrait en descendant, repérage de la section « Nos lieux ».
+  // Fond de l'en-tête, retrait en descendant, repérage des sections « Nos lieux » et « Contact ».
   useEffect(() => {
     let precedent = window.scrollY;
     const auDefilement = () => {
@@ -57,8 +57,11 @@ const EnTete = () => {
         setCachee(ecart > 0 && window.scrollY > 500);
         precedent = window.scrollY;
       }
-      const cadre = document.getElementById('lieux')?.getBoundingClientRect();
-      setLieuxVisibles(!!cadre && cadre.top <= 120 && cadre.bottom > 120);
+      const visible = (id: string) => {
+        const cadre = document.getElementById(id)?.getBoundingClientRect();
+        return !!cadre && cadre.top <= 120 && cadre.bottom > 120;
+      };
+      setSection(visible('lieux') ? 'lieux' : visible('contact') ? 'contact' : null);
     };
     auDefilement();
     window.addEventListener('scroll', auDefilement, { passive: true });
@@ -100,10 +103,12 @@ const EnTete = () => {
     };
   }, [menuOuvert]);
 
-  const estActif = (to: string) => (to === '/#lieux' ? lieuxVisibles : pathname === to);
+  const estActif = (to: string) => (to === '/#lieux' ? section === 'lieux' : pathname === to);
 
   const entreeActive =
-    pathname === '/' && !lieuxVisibles
+    section === 'contact'
+      ? 'contact'
+      : pathname === '/' && !section
       ? 'accueil'
       : clubItems.some((item) => estActif(item.to))
         ? 'club'
@@ -127,6 +132,11 @@ const EnTete = () => {
     event.preventDefault();
     // Après la fermeture du menu, qui rend son défilement à la page.
     requestAnimationFrame(() => requestAnimationFrame(() => allerASection(id)));
+  };
+
+  const auClicAccueil = () => {
+    fermer();
+    if (pathname === '/') requestAnimationFrame(() => requestAnimationFrame(() => allerASection('accueil')));
   };
 
   const basculer = (cle: Groupe) => {
@@ -216,10 +226,10 @@ const EnTete = () => {
       } ${defile || menuOuvert ? 'before:opacity-100' : 'before:opacity-0'}`}
     >
       <nav className="conteneur flex h-[var(--hauteur-entete)] items-center justify-between">
-        <div className="flex items-center gap-2.5 text-xl font-black text-or-fonce">
-          <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className={`h-8 w-auto origin-left transition-transform duration-700 ease-[var(--sortie)] lg:h-10 ${defile ? 'scale-90' : ''}`} />
+        <Link to="/" onClick={auClicAccueil} className="flex min-h-[44px] items-center gap-2.5 text-xl font-black text-or-fonce">
+          <img src="/img/logo-320.webp" alt="AJBB Logo" width={749} height={410} className={`h-8 w-auto origin-left transition-transform duration-700 ease-[var(--sortie)] lg:h-10 ${defile ? 'scale-90' : ''}`} />
           <span className="max-[399px]:sr-only">AJBB</span>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-1.5 lg:order-last lg:ml-5 lg:gap-3">
           <BoutonTheme />
@@ -255,10 +265,7 @@ const EnTete = () => {
           <Glisseur cible={survol ?? groupeOuvert ?? entreeActive} className="hidden lg:block" />
           <Link
             to="/"
-            onClick={() => {
-              fermer();
-              if (pathname === '/') requestAnimationFrame(() => requestAnimationFrame(() => allerASection('accueil')));
-            }}
+            onClick={auClicAccueil}
             aria-current={pathname === '/' ? 'page' : undefined}
             style={rang(0)}
             {...niveau1('accueil')}
@@ -276,6 +283,9 @@ const EnTete = () => {
           >
             Photos & Actualités
           </Link>
+          <a href="/#contact" onClick={(event) => auClicSection(event, 'contact')} style={rang(4)} {...niveau1('contact')}>
+            Contact
+          </a>
         </div>
       </nav>
     </header>

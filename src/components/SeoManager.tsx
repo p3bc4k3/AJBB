@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { SEO_ROUTES, SEO_DEFAULT, SITE_URL, DEFAULT_OG_IMAGE } from '../config/seo';
+import { SEO_ROUTES, SEO_INTROUVABLE, SITE_URL, DEFAULT_OG_IMAGE } from '../config/seo';
 
 const setMetaByName = (name: string, content: string) => {
   let el = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
@@ -38,13 +38,19 @@ const SeoManager = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const entry = SEO_ROUTES[location.pathname] ?? SEO_DEFAULT;
+    const entry = SEO_ROUTES[location.pathname] ?? SEO_INTROUVABLE;
     const url = `${SITE_URL}${location.pathname}`;
     const image = entry.image ?? DEFAULT_OG_IMAGE;
 
     document.title = entry.title;
     setMetaByName('description', entry.description);
-    setCanonical(url);
+    if (entry === SEO_INTROUVABLE) {
+      document.querySelector('link[rel="canonical"]')?.remove();
+      setMetaByName('robots', 'noindex');
+    } else {
+      document.querySelector('meta[name="robots"]')?.remove();
+      setCanonical(url);
+    }
 
     setMetaByProperty('og:title', entry.title);
     setMetaByProperty('og:description', entry.description);

@@ -2,18 +2,23 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/img/Logo.png" />
+    <link rel="icon" type="image/png" href="/img/favicon-96.png" />
     <script>
-      // Restore path encoded by 404.html for SPA routing on GitHub Pages
+      // Adresse remise au propre avant l'affichage : anciens liens « /?/planning »,
+      // « /planning/ » et « /planning.html » mènent tous à « /planning ».
       (function(l) {
         if (l.search[1] === '/') {
-          var decoded = l.search.slice(1).split('&').map(function(s) {
+          var ancien = l.search.slice(1).split('&').map(function(s) {
             return s.replace(/~and~/g, '&');
           }).join('?');
-          window.history.replaceState(null, null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
+          l.replace(l.origin + ancien + l.hash);
+          return;
         }
+        var propre = l.pathname.replace(/(\/index)?(\.html)?\/*$/, '') || '/';
+        if (propre === l.pathname) return;
+        // 404.html : la page existe peut-être sans la barre finale.
+        if (/\/$/.test(l.pathname)) l.replace(l.origin + propre + l.search + l.hash);
+        else history.replaceState(null, '', l.origin + propre + l.search + l.hash);
       }(window.location));
     </script>
     <script>
@@ -24,8 +29,20 @@
         document.documentElement.dataset.mode =
           choix || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
       })();
+      // Écran d'ouverture : accueil seulement, une fois par visite (voir Rideau.tsx).
+      (function() {
+        if (location.pathname !== '/' || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try {
+          if (sessionStorage.getItem('ajbb-ouverture')) return;
+          sessionStorage.setItem('ajbb-ouverture', '1');
+        } catch (e) { /* stockage refusé : l'ouverture est rejouée */ }
+        document.documentElement.dataset.rideau = 'couvert';
+        window.debutOuverture = performance.now();
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/zen-kaku-gothic-new-latin-700-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/zen-kaku-gothic-new-latin-500-normal.woff2" />
     <title>Alliance Judo Bassin Biterrois (AJBB) - Club de judo à Villeneuve-lès-Béziers, Sauvian, Thézan</title>
     <meta name="description" content="Club de judo pour tous les âges (dès 3 ans) à Villeneuve-lès-Béziers, Sauvian et Thézan-lès-Béziers, près de Béziers. Cours loisirs et compétition, ambiance familiale, affilié à la FFJDA." />
     <link rel="canonical" href="https://ajbb.sharejudo.com/" />
@@ -98,6 +115,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // L'écran d'ouverture se lève dès que la photo est prête, sans attendre React.
+      (function(html) {
+        if (html.dataset.rideau !== 'couvert') return;
+        var attendre = function(ms) { return new Promise(function(suite) { setTimeout(suite, ms); }); };
+        var ecoule = performance.now() - window.debutOuverture;
+        var image = document.querySelector('.judokas');
+        var prete = image && image.decode ? image.decode().catch(function() {}) : null;
+        Promise.race([Promise.all([attendre(700 - ecoule), prete]), attendre(1500 - ecoule)]).then(function() {
+          html.dataset.rideau = 'leve';
+          return attendre(900);
+        }).then(function() {
+          if (html.dataset.rideau === 'leve') html.dataset.rideau = 'cache';
+        });
+      })(document.documentElement);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Image as ImageIcon } from 'lucide-react';
-import { Album } from '../utils/albums';
+import type { Album } from '../utils/albums';
 import Lightbox from './Lightbox';
 import Mots from './dojo/Mots';
 import Photo from './dojo/Photo';
@@ -43,7 +43,15 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ album, onBack }) => {
                 onClick={() => setSelectedIndex(index)}
                 className="zoom block aspect-square w-full overflow-hidden rounded-[24px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[32px]"
               >
-                <Photo src={photo.src} alt={photo.name} loading="lazy" className="h-full w-full object-cover" />
+                <Photo
+                  src={photo.vignette}
+                  onError={(event) => {
+                    if (!event.currentTarget.src.endsWith(encodeURI(photo.src))) event.currentTarget.src = photo.src;
+                  }}
+                  alt={photo.name}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
               </button>
             </Reveal>
           ))}
@@ -52,7 +60,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ album, onBack }) => {
 
       {selectedIndex !== null && (
         <Lightbox
-          images={album.photos.map(p => p.src)}
+          images={album.photos.map((photo) => photo.grande)}
           currentIndex={selectedIndex}
           onClose={() => setSelectedIndex(null)}
           onNavigate={setSelectedIndex}

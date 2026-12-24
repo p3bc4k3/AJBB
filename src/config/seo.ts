@@ -13,6 +13,11 @@ export const SEO_DEFAULT: SeoEntry = {
     "Club de judo pour tous les âges (dès 3 ans) à Villeneuve-lès-Béziers, Sauvian et Thézan-lès-Béziers, près de Béziers. Cours loisirs et compétition, ambiance familiale, affilié à la FFJDA.",
 };
 
+export const SEO_INTROUVABLE: SeoEntry = {
+  title: 'Page introuvable - AJBB',
+  description: "Cette adresse n'existe pas ou n'existe plus.",
+};
+
 export const SEO_ROUTES: Record<string, SeoEntry> = {
   '/': SEO_DEFAULT,
   '/planning': {
@@ -41,14 +46,14 @@ export const SEO_ROUTES: Record<string, SeoEntry> = {
       "Découvrez les entreprises et associations qui soutiennent l'Alliance Judo Bassin Biterrois.",
   },
   '/informations-pratiques': {
-    title: "Informations pratiques - Catégories d'âge, tenue, tarifs - AJBB Judo",
+    title: "Informations pratiques - Catégories d'âge, tenue - AJBB Judo",
     description:
       "Catégories d'âge, tenue, contacts des enseignants et infos pratiques pour pratiquer le judo à l'Alliance Judo Bassin Biterrois.",
   },
   '/inscription': {
     title: 'Inscription - Rejoignez le club de judo AJBB',
     description:
-      "Comment s'inscrire à l'Alliance Judo Bassin Biterrois : pièces à fournir, tarifs et démarches d'inscription.",
+      "Comment s'inscrire à l'Alliance Judo Bassin Biterrois : pièces à fournir et démarches d'inscription.",
   },
   '/mentions-legales': {
     title: 'Mentions légales & confidentialité - AJBB',

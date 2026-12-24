@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { mouvementReduit } from './defilement';
 
@@ -17,14 +17,23 @@ const lireChoix = () => {
 
 const lireTheme = (): Theme => (document.documentElement.dataset.mode === 'sombre' ? 'sombre' : 'clair');
 
+const abonnes = new Set<() => void>();
+const abonner = (prevenir: () => void) => {
+  abonnes.add(prevenir);
+  return () => {
+    abonnes.delete(prevenir);
+  };
+};
+
+const appliquer = (nouveau: Theme) => {
+  document.documentElement.dataset.mode = nouveau;
+  abonnes.forEach((prevenir) => prevenir());
+};
+
 /** Thème en cours : celui de l'appareil, jusqu'à ce que la personne choisisse. */
 export const useTheme = () => {
-  const [theme, setTheme] = useState<Theme>(lireTheme);
-
-  const appliquer = (nouveau: Theme) => {
-    document.documentElement.dataset.mode = nouveau;
-    setTheme(nouveau);
-  };
+  // Le HTML écrit au build est en clair ; le bouton se corrige à l'arrivée de React.
+  const theme = useSyncExternalStore(abonner, lireTheme, (): Theme => 'clair');
 
   useEffect(() => {
     const appareil = window.matchMedia('(prefers-color-scheme: dark)');
