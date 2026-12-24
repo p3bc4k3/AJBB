@@ -41,8 +41,8 @@ const reseaux = [
 ];
 
 const PiedDePage = () => (
-  <footer className="sur-encre relative bg-encre text-gray-300">
-    <Vague forme={1} className="text-encre" lisere="var(--dune)" />
+  <footer className="sur-encre relative bg-nuit text-gray-300">
+    <Vague forme={1} className="text-nuit" lisere="var(--dune)" />
     <div className="conteneur pb-14 pt-6 lg:pb-20 lg:pt-10">
       <div className="mb-12 grid gap-6 border-b border-white/10 pb-12 lg:grid-cols-[1fr_auto] lg:items-center">
         <div>
@@ -85,7 +85,7 @@ const PiedDePage = () => (
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={nom}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition duration-500 ease-[var(--sortie)] hover:-translate-y-1 hover:bg-or hover:text-encre"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition duration-500 ease-[var(--sortie)] hover:-translate-y-1 hover:bg-or hover:text-nuit"
               >
                 {icone}
               </a>

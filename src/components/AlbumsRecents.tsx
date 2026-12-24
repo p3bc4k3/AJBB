@@ -18,11 +18,10 @@ const AlbumsRecents = () => (
         </Link>
       </TitreSection>
 
-      {/* Rangée à faire glisser sur mobile. */}
-      <Reveal className="suite -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-6 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:gap-6">
+      <Reveal className="suite grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:gap-6">
         {albums.map((album) => (
-          <Link key={album.id} to="/photos" className="zoom group block w-[62%] shrink-0 snap-start sm:w-auto">
-            <div className="aspect-square overflow-hidden rounded-[28px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[40px]">
+          <Link key={album.id} to="/photos" className="zoom group block">
+            <div className="aspect-square overflow-hidden rounded-[28px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[40px]">
               <Couverture album={album} />
             </div>
             <h3 className="mt-4 font-bold leading-snug text-encre transition-colors duration-200 group-hover:text-or-fonce">

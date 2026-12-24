@@ -16,6 +16,15 @@
         }
       }(window.location));
     </script>
+    <script>
+      // Thème posé avant le premier affichage (voir src/utils/theme.ts)
+      (function() {
+        var choix;
+        try { choix = localStorage.getItem('ajbb-theme'); } catch (e) { /* stockage refusé */ }
+        document.documentElement.dataset.mode =
+          choix || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alliance Judo Bassin Biterrois (AJBB) - Club de judo à Villeneuve-lès-Béziers, Sauvian, Thézan</title>
     <meta name="description" content="Club de judo pour tous les âges (dès 3 ans) à Villeneuve-lès-Béziers, Sauvian et Thézan-lès-Béziers, près de Béziers. Cours loisirs et compétition, ambiance familiale, affilié à la FFJDA." />

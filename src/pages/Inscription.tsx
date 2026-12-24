@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, CreditCard, Download, ExternalLink, FileText, Gift, HeartPulse, Lightbulb, MessageCircle, Phone, Users } from 'lucide-react';
 import { useMouvement } from '../utils/mouvement';
 import Banniere from '../components/dojo/Banniere';
+import BoutonTheme from '../components/dojo/BoutonTheme';
 import Cadre from '../components/dojo/Cadre';
 import DroitImage from '../components/dojo/DroitImage';
 import Note from '../components/dojo/Note';
@@ -24,7 +25,7 @@ const Etape = ({ numero, titre, icone, accroche, children }: {
         <span className="pastille shrink-0 text-2xl font-bold">{numero}</span>
         <h3 className="titre-carte">{titre}</h3>
       </div>
-      <p className="mb-4 inline-flex items-center gap-2.5 rounded-full bg-[#fdf0c8] px-4 py-1.5 font-bold text-encre">
+      <p className="mb-4 inline-flex items-center gap-2.5 rounded-full bg-[var(--creme)] px-4 py-1.5 font-bold text-encre">
         {icone}
         {accroche}
       </p>
@@ -41,7 +42,7 @@ const Point = ({ icone, children }: { icone: React.ReactNode; children: React.Re
 );
 
 const classeDocument =
-  'flex min-h-[46px] items-center gap-2.5 rounded-full bg-papier px-5 py-2 text-base font-bold leading-tight text-encre transition-colors duration-300 hover:bg-[#fbe3a4]';
+  'flex min-h-[46px] items-center gap-2.5 rounded-full bg-papier px-5 py-2 text-base font-bold leading-tight text-encre transition-colors duration-300 hover:bg-[var(--creme-vif)]';
 
 const Inscription = () => {
   useMouvement();
@@ -52,9 +53,12 @@ const Inscription = () => {
         <nav className="conteneur flex h-[var(--hauteur-entete)] items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 text-xl font-black text-or-fonce">
             <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className="h-8 w-auto lg:h-10" />
-            <span className="max-[339px]:sr-only">AJBB</span>
+            <span className="max-[399px]:sr-only">AJBB</span>
           </div>
-          <a href="/" className="lien">← Retour au site</a>
+          <div className="flex items-center gap-4">
+            <BoutonTheme />
+            <a href="/" className="lien">← Retour au site</a>
+          </div>
         </nav>
       </header>
 
@@ -157,8 +161,8 @@ const Inscription = () => {
         </section>
       </main>
 
-      <footer className="sur-encre relative bg-encre text-center text-gray-300">
-        <Vague forme={1} className="text-encre" lisere="var(--dune)" />
+      <footer className="sur-encre relative bg-nuit text-center text-gray-300">
+        <Vague forme={1} className="text-nuit" lisere="var(--dune)" />
         <div className="conteneur pb-12 pt-4">
           <div className="flex items-center justify-center gap-3 text-xl font-black text-white">
             <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className="h-10 w-auto" />

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import EnTete from '../components/dojo/EnTete';
 import PiedDePage from '../components/dojo/PiedDePage';
 import Hero from '../components/Hero';
@@ -15,9 +16,11 @@ import { useMouvement } from '../utils/mouvement';
 const Home = () => {
   useMouvement();
 
+  const { hash } = useLocation();
+
   useEffect(() => {
-    if (window.location.hash) allerASection(window.location.hash.slice(1));
-  }, []);
+    if (hash) allerASection(hash.slice(1));
+  }, [hash]);
 
   return (
     <div className="theme-dojo">

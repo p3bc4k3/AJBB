@@ -109,7 +109,7 @@ const Rideau = () => {
       <svg className="rideau-vague top-full -mt-px -scale-y-100" viewBox="0 0 1440 120" preserveAspectRatio="none">
         <path d={VAGUE} fill="var(--dune)" />
       </svg>
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" stroke="#9a6212">
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" stroke="var(--trait-dune)">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <path
             key={i}

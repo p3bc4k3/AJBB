@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { allerASection } from '../../utils/defilement';
+import BoutonTheme from './BoutonTheme';
 import Ceinture from './Ceinture';
 import Glisseur from './Glisseur';
 
@@ -211,16 +212,17 @@ const EnTete = () => {
     <header
       ref={enTeteRef}
       className={`entete ${cachee && !menuOuvert && !groupeOuvert ? 'entete-cachee' : ''} fixed inset-x-0 top-0 z-50 before:absolute before:inset-0 before:-z-10 before:transition-opacity before:duration-500 ${
-        menuOuvert ? 'before:bg-papier' : 'before:bg-[rgb(254_252_232/0.86)] before:shadow-[0_12px_40px_-24px_rgb(122_74_20/0.5)] before:backdrop-blur-md'
+        menuOuvert ? 'before:bg-papier' : 'before:bg-[var(--voile)] before:shadow-[0_12px_40px_-24px_rgb(122_74_20/0.5)] before:backdrop-blur-md'
       } ${defile || menuOuvert ? 'before:opacity-100' : 'before:opacity-0'}`}
     >
       <nav className="conteneur flex h-[var(--hauteur-entete)] items-center justify-between">
         <div className="flex items-center gap-2.5 text-xl font-black text-or-fonce">
           <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className={`h-8 w-auto origin-left transition-transform duration-700 ease-[var(--sortie)] lg:h-10 ${defile ? 'scale-90' : ''}`} />
-          <span className="max-[339px]:sr-only">AJBB</span>
+          <span className="max-[399px]:sr-only">AJBB</span>
         </div>
 
-        <div className="flex items-center gap-2 lg:order-last lg:ml-8">
+        <div className="flex items-center gap-1.5 lg:order-last lg:ml-5 lg:gap-3">
+          <BoutonTheme />
           <Link to="/inscription" onClick={fermer} className="btn min-h-[44px] px-4 text-[15px] lg:px-5 lg:text-base">
             Inscription
           </Link>

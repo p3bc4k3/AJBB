@@ -17,7 +17,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ album, onBack }) => {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-papier to-[#fdeebf] pt-[var(--hauteur-entete)]">
+      <section className="bg-gradient-to-b from-papier to-[var(--ciel-bas)] pt-[var(--hauteur-entete)]">
         <div className="conteneur pb-24 pt-8 sm:pb-32 lg:pb-40 lg:pt-14">
           <button type="button" onClick={onBack} className="btn btn-blanc hero-entree mb-8">
             <ArrowLeft size={20} aria-hidden="true" />
@@ -41,7 +41,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ album, onBack }) => {
               <button
                 type="button"
                 onClick={() => setSelectedIndex(index)}
-                className="zoom block aspect-square w-full overflow-hidden rounded-[24px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[32px]"
+                className="zoom block aspect-square w-full overflow-hidden rounded-[24px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[32px]"
               >
                 <Photo src={photo.src} alt={photo.name} loading="lazy" className="h-full w-full object-cover" />
               </button>

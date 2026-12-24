@@ -24,7 +24,7 @@ const Presentation = () => (
         <Reveal rang={1} effet="droite" className="mx-auto w-full max-w-[620px]">
           <div data-defile className="relative">
           <span aria-hidden="true" className="anneau galet absolute -inset-2 border border-or lg:-inset-3" />
-          <span aria-hidden="true" className="anneau anneau-lent galet absolute -inset-3 border border-[#e6c27a] lg:-inset-6" />
+          <span aria-hidden="true" className="anneau anneau-lent galet absolute -inset-3 border border-[var(--filet)] lg:-inset-6" />
           <div className="galet relative aspect-[6/5] overflow-hidden">
           <Photo
             src="/img/main/stage-toussaint-2025-1200.webp"

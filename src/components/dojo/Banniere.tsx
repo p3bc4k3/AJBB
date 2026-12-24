@@ -78,7 +78,7 @@ const Crete = ({ trace, fond, trait, lignes }: { trace: string; fond: string; tr
 const Banniere = ({ titre, intro, decor }: { titre: string; intro: string; decor: Decor }) => (
   <section
     data-hero
-    className="scene relative overflow-hidden bg-gradient-to-b from-papier to-[#fdeebf] pt-[var(--hauteur-entete)] lg:min-h-[max(500px,30vw)]"
+    className="scene relative overflow-hidden bg-gradient-to-b from-papier to-[var(--ciel-bas)] pt-[var(--hauteur-entete)] lg:min-h-[max(500px,30vw)]"
   >
     <div className="conteneur relative z-10 pt-8 text-center lg:pt-20 lg:text-left">
       <h1 className="titre-hero mx-auto max-w-2xl text-[clamp(1.85rem,8.4vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.015em] text-encre [text-wrap:balance] lg:mx-0 lg:max-w-[min(560px,44vw)] lg:text-[3.5rem]">
@@ -97,8 +97,8 @@ const Banniere = ({ titre, intro, decor }: { titre: string; intro: string; decor
     >
       <g className="plan" style={plan(60)}>
         <g className="soleil-leve">
-          <circle cx="1046" cy="172" r="112" fill="#fbd98b" />
-          <g fill="none" stroke="#dca544" strokeWidth=".8">
+          <circle cx="1046" cy="172" r="112" fill="var(--soleil)" />
+          <g fill="none" stroke="var(--trait-soleil)" strokeWidth=".8">
             <circle cx="1046" cy="172" r="119" />
             <circle cx="1046" cy="172" r="128" opacity=".55" />
             <circle cx="1046" cy="172" r="140" opacity=".3" />
@@ -107,17 +107,17 @@ const Banniere = ({ titre, intro, decor }: { titre: string; intro: string; decor
       </g>
       <g className="plan" style={plan(36)}>
         <g className="colline">
-          <Crete trace={CRETES[0]} fond="#fbe8ba" trait="#dcb26a" lignes={6} />
+          <Crete trace={CRETES[0]} fond="var(--colline-1)" trait="var(--trait-clair)" lignes={6} />
         </g>
       </g>
       <g className="plan" style={plan(18)}>
         <g className="colline" style={plan(0, 0.1)}>
-          <Crete trace={CRETES[1]} fond="#f7d791" trait="#c8913a" lignes={6} />
+          <Crete trace={CRETES[1]} fond="var(--colline-2)" trait="var(--trait)" lignes={6} />
           {DECORS[decor]}
         </g>
       </g>
       <g className="colline" style={plan(0, 0.2)}>
-        <Crete trace={CRETES[2]} fond="#f0c468" trait="#b87d28" lignes={5} />
+        <Crete trace={CRETES[2]} fond="var(--colline-3)" trait="var(--trait)" lignes={5} />
       </g>
     </svg>
   </section>

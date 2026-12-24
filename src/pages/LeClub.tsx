@@ -28,7 +28,7 @@ const LeClub = () => (
         <Reveal effet="droite" className="mx-auto w-full max-w-[520px] self-center px-4">
           <div data-defile className="relative">
             <span aria-hidden="true" className="anneau galet absolute -inset-3 border border-or" />
-            <span aria-hidden="true" className="anneau anneau-lent galet absolute -inset-5 border border-[#e6c27a]" />
+            <span aria-hidden="true" className="anneau anneau-lent galet absolute -inset-5 border border-[var(--filet)]" />
             <div className="galet relative overflow-hidden">
               <VueVignes />
             </div>

@@ -10,7 +10,7 @@ interface ChoixProps<T extends string> {
 
 /** Sélecteur dont le fond glisse jusqu'à l'option choisie. */
 const Choix = <T extends string>({ options, valeur, onChange, className = '' }: ChoixProps<T>) => (
-  <div className={`relative flex gap-1 bg-[#fdf0c8] p-1.5 ${
+  <div className={`relative flex gap-1 bg-[var(--creme)] p-1.5 ${
       options.length > 2 ? 'flex-col rounded-[30px] sm:w-fit sm:flex-row sm:rounded-full' : 'w-fit rounded-full'
     } ${className}`}>
     <Glisseur cible={valeur} className="!bg-or-fonce" />
@@ -22,7 +22,7 @@ const Choix = <T extends string>({ options, valeur, onChange, className = '' }: 
         aria-pressed={valeur === cle}
         onClick={() => onChange(cle)}
         className={`relative flex min-h-[46px] items-center justify-center gap-2.5 rounded-full px-5 text-base font-bold transition-colors duration-300 ${
-          valeur === cle ? 'text-white' : 'text-encre hover:text-or-fonce'
+          valeur === cle ? 'text-sur-or' : 'text-encre hover:text-or-fonce'
         }`}
       >
         {icone}

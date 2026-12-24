@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 // Ordre des ceintures de judo ; la blanche se confondrait avec le fond.
-const COULEURS = ['#facc15', '#f97316', '#16a34a', '#2563eb', '#7c3f12', '#111827'];
+const COULEURS = ['#facc15', '#f97316', '#16a34a', '#2563eb', '#7c3f12', 'var(--encre)'];
 
 /** Progression de lecture : une ceinture qui change de couleur en descendant la page. */
 const Ceinture = () => {
@@ -35,7 +35,7 @@ const Ceinture = () => {
       <span />
       <svg viewBox="0 0 34 26" fill="currentColor">
         <path d="M12 9C8 13 5 18 3 24L8 25.5C10 19 13 15 17 11ZM22 9C26 13 29 18 31 24L26 25.5C24 19 21 15 17 11Z" />
-        <rect x="10" y="1" width="14" height="12" rx="4.5" stroke="#fefce8" strokeWidth="1" />
+        <rect x="10" y="1" width="14" height="12" rx="4.5" stroke="var(--papier)" strokeWidth="1" />
       </svg>
     </div>
   );

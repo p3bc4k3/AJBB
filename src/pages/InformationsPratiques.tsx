@@ -163,7 +163,7 @@ const InformationsPratiques = () => (
               <p>{description}</p>
               <Details lignes={details} />
               {mention && (
-                <p className="mt-4 flex items-center gap-2 rounded-full bg-[#fdf0c8] px-4 py-1.5 text-[15px] font-medium text-encre">
+                <p className="mt-4 flex items-center gap-2 rounded-full bg-[var(--creme)] px-4 py-1.5 text-[15px] font-medium text-encre">
                   <Info size={16} aria-hidden="true" className="shrink-0" />
                   {mention}
                 </p>
@@ -254,7 +254,7 @@ const InformationsPratiques = () => (
                 </button>
               </div>
             </div>
-            <p className="mt-8 flex items-start gap-3 rounded-3xl bg-[#fdf0c8] p-5">
+            <p className="mt-8 flex items-start gap-3 rounded-3xl bg-[var(--creme)] p-5">
               <MapPin size={20} aria-hidden="true" className="mt-1 shrink-0 text-or-fonce" />
               <span>
                 <strong className="text-encre">Rendez-vous :</strong> Venez nous rencontrer directement sur les lieux d'entraînement

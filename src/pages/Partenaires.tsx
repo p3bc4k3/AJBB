@@ -21,7 +21,7 @@ const Partenaires = () => (
           {sponsors.map((sponsor, index) => (
             <Reveal key={sponsor.name} rang={index * 1.5} effet="grandit" className="w-full max-w-md md:w-[calc(50%-1.25rem)]">
               <div className="carte flex h-full flex-col items-center p-8 text-center lg:p-10">
-                <div className="mb-7 flex h-40 w-full items-center justify-center">
+                <div className="mb-7 flex h-44 w-full items-center justify-center rounded-3xl bg-white p-3">
                   <img src={sponsor.logo} alt={sponsor.name} className="max-h-40 max-w-full object-contain" />
                 </div>
                 <h3 className="titre-carte">{sponsor.name}</h3>

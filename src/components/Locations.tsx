@@ -84,13 +84,12 @@ const Locations = () => {
       <div className="conteneur">
         <TitreSection titre="Nos lieux d'entraînement" intro="Trois dojos pour vous accueillir" />
 
-        {/* Rangée à faire glisser sur mobile. */}
-        <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-12 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-7 lg:overflow-visible lg:px-0 lg:pb-0">
+        <div className="grid gap-5 md:grid-cols-3 lg:gap-7">
           {locations.map((location, index) => (
-            <Reveal key={location.name} rang={index * 1.5} effet="grandit" className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
+            <Reveal key={location.name} rang={index * 1.5} effet="grandit">
               <div className="carte flex h-full flex-col overflow-hidden">
                 {location.photos ? (
-                  <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-1.5 bg-surface">
+                  <div className="grid aspect-[2/1] grid-cols-3 md:aspect-[3/2] grid-rows-2 gap-1.5 bg-surface">
                     {location.photos.map((photo, photoIndex) => (
                       <button
                         key={photo.src}
@@ -117,9 +116,9 @@ const Locations = () => {
                   location.illustration
                 )}
 
-                <div className="flex grow flex-col items-start p-6 lg:p-8">
+                <div className="flex grow flex-col items-start p-6 md:max-lg:p-5 lg:p-8">
                   <h3 className="titre-carte">{location.name}</h3>
-                  <p className="mb-6 mt-2 whitespace-pre-line">{location.address}</p>
+                  <p className="mb-4 mt-1 whitespace-pre-line">{location.address}</p>
                   <a
                     href={location.googleMapsUrl}
                     target="_blank"

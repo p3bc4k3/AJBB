@@ -21,7 +21,7 @@ const Cadre = ({ children, ...reste }: React.IframeHTMLAttributes<HTMLIFrameElem
 
 export const SoleilAttente = () => (
   <svg viewBox="0 0 80 80" className="h-20 w-20" fill="none" aria-hidden="true">
-    <circle cx="40" cy="40" r="24" fill="#fbd98b" />
+    <circle cx="40" cy="40" r="24" fill="var(--soleil)" />
     <circle className="soleil-attente" cx="40" cy="40" r="34" pathLength={1} stroke="var(--or-fonce)" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );

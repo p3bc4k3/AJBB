@@ -4,7 +4,7 @@ import { Sponsor, sponsors } from '../../data/sponsors';
 const Logo = ({ sponsor, compact }: { sponsor: Sponsor; compact: boolean }) => {
   const [erreur, setErreur] = useState(false);
   const contenu = erreur ? (
-    <span className="text-center text-sm font-bold text-encre">{sponsor.name}</span>
+    <span className="text-center text-sm font-bold text-nuit">{sponsor.name}</span>
   ) : (
     <img
       src={sponsor.logo}
@@ -14,7 +14,7 @@ const Logo = ({ sponsor, compact }: { sponsor: Sponsor; compact: boolean }) => {
       className={`max-w-full object-contain ${compact ? 'max-h-16' : 'max-h-28'}`}
     />
   );
-  const classe = `carte flex items-center justify-center ${compact ? 'h-24 !rounded-3xl p-3 sm:w-40' : 'h-32 p-4 sm:h-44 sm:p-6'}`;
+  const classe = `carte !bg-white flex items-center justify-center ${compact ? 'h-24 !rounded-3xl p-3 sm:w-40' : 'h-32 p-4 sm:h-44 sm:p-6'}`;
 
   // Dans le pied de page, les logos restent sans lien, comme aujourd'hui.
   return sponsor.url && !compact ? (

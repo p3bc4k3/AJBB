@@ -14,7 +14,7 @@ const reperes = [
 ];
 
 const Hero = () => (
-  <section id="accueil" data-hero className="scene overflow-hidden bg-gradient-to-b from-papier to-[#fdeebf] pt-[var(--hauteur-entete)]">
+  <section id="accueil" data-hero className="scene overflow-hidden bg-gradient-to-b from-papier to-[var(--ciel-bas)] pt-[var(--hauteur-entete)]">
     <div className="relative h-[clamp(230px,36vh,300px)] md:h-[clamp(300px,48vh,480px)]">
       <Paysage className="absolute inset-0 h-full w-full overflow-visible" />
       <div className="judokas-defile absolute bottom-[14%] left-1/2 h-[80%] -translate-x-1/2">
@@ -34,7 +34,7 @@ const Hero = () => (
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90V400H0Z" fill="var(--dune-ombre)" opacity=".28" />
         <path d="M0 260C300 170 520 330 820 310S1260 210 1440 250V400H0Z" fill="var(--dune-ombre)" opacity=".32" />
-        <g fill="none" stroke="#9a6212" strokeWidth=".8">
+        <g fill="none" stroke="var(--trait-dune)" strokeWidth=".8">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <g key={i} opacity={0.5 - i * 0.075} transform={`translate(0 ${i * 9})`}>
               <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90" vectorEffect="non-scaling-stroke" />
@@ -60,7 +60,7 @@ const Hero = () => (
             S'inscrire
           </a>
         </div>
-        <a href="/le-club" className="hero-entree lien mt-2.5 max-[359px]:text-[14.5px] [--trait-lien:rgb(17_24_39/0.5)] hover:!text-encre lg:mt-4" style={retard(1.05)}>
+        <a href="/le-club" className="hero-entree lien mt-2.5 max-[359px]:text-[14.5px] [--trait-lien:color-mix(in_srgb,var(--encre)_50%,transparent)] hover:!text-encre lg:mt-4" style={retard(1.05)}>
           → Découvrir nos valeurs et notre équipe
         </a>
       </div>

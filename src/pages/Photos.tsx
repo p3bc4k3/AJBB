@@ -107,7 +107,7 @@ const Photos = () => {
                 {albums.map((album, index) => (
                   <Reveal key={album.id} rang={index % 2} effet="grandit">
                     <div className="zoom group relative cursor-pointer" onClick={() => ouvrirAlbum(album)}>
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-[#fdf0c8] shadow-[var(--ombre)] lg:rounded-[48px]">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-[var(--creme)] shadow-[var(--ombre)] lg:rounded-[48px]">
                         <Couverture album={album} />
                       </div>
                       <h3 className="titre-carte mt-5 transition-colors duration-200 group-hover:text-or-fonce">

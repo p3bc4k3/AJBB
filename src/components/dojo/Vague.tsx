@@ -22,7 +22,7 @@ const Vague = ({ className, forme = 0, lisere }: { className: string; forme?: 0 
   >
     <path d={TRACES[forme][0]} fill={lisere} opacity={lisere ? 1 : 0.3} />
     <path d={TRACES[forme][1]} />
-    <g fill="none" stroke="#c98f33" strokeWidth="1">
+    <g fill="none" stroke="var(--trait)" strokeWidth="1">
       {[-7, -14, -21].map((ecart, i) => (
         <path
           key={ecart}

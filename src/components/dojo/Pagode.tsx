@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ENCRE = '#8f5f30';
+const ENCRE = 'var(--contour-pagode)';
 const n1 = (valeur: number) => Number(valeur.toFixed(1));
 
 interface Etage {
@@ -73,26 +73,26 @@ const ANNEAUX = Array.from({ length: 8 }, (_, i) => {
 /** Pagode à cinq toits, dessinée au trait fin, posée à l'origine du repère. */
 export const Pagode = ({ transform }: { transform: string }) => (
   <g transform={transform} strokeLinecap="round" strokeLinejoin="round" fill="none" stroke={ENCRE}>
-    <path d="M-57 12Q-53 10 -52 3Q-51.5 0 -48 0H48Q51.5 0 52 3Q53 10 57 12Z" fill="#ecd09a" strokeWidth=".8" />
+    <path d="M-57 12Q-53 10 -52 3Q-51.5 0 -48 0H48Q51.5 0 52 3Q53 10 57 12Z" fill="var(--pierre-ombre)" strokeWidth=".8" />
     <path d="M-53.5 6H53.5M-12 12V0M12 12V0M-12 4H12M-12 8H12" strokeWidth=".6" />
     {TRACES.map((etage, i) => (
       <g key={etage.base} transform={`translate(0 ${etage.base})`}>
         <g className="etage" style={{ '--i': i } as React.CSSProperties}>
-        <path d={`M${-etage.mur} 0V${-etage.hauteur}H${etage.mur}V0Z`} fill="#fff6dd" strokeWidth=".9" />
-        <path d={etage.croisillons} strokeWidth=".45" stroke="#a9773a" />
-        <path d={etage.porte} fill="#f3c566" strokeWidth=".6" />
-        <path d={etage.poteaux} strokeWidth="1.1" stroke="#b07a42" />
-        {i > 0 && <path d={etage.balustrade} strokeWidth=".6" stroke="#b07a42" />}
+        <path d={`M${-etage.mur} 0V${-etage.hauteur}H${etage.mur}V0Z`} fill="var(--mur)" strokeWidth=".9" />
+        <path d={etage.croisillons} strokeWidth=".45" stroke="var(--contour)" />
+        <path d={etage.porte} fill="var(--lumiere)" strokeWidth=".6" />
+        <path d={etage.poteaux} strokeWidth="1.1" stroke="var(--contour)" />
+        {i > 0 && <path d={etage.balustrade} strokeWidth=".6" stroke="var(--contour)" />}
         <g transform={`translate(0 ${-etage.hauteur})`}>
-          <path d={etage.chevrons} strokeWidth=".6" stroke="#b07a42" />
-          <path d={etage.pente} fill="#93612f" strokeWidth=".7" />
-          <path d={etage.tuiles} strokeWidth=".45" stroke="#d9a95c" opacity=".75" />
-          <path d={etage.bord} strokeWidth=".8" stroke="#c98f33" />
+          <path d={etage.chevrons} strokeWidth=".6" stroke="var(--contour)" />
+          <path d={etage.pente} fill="var(--toit-pagode)" strokeWidth=".7" />
+          <path d={etage.tuiles} strokeWidth=".45" stroke="var(--tuile)" opacity=".75" />
+          <path d={etage.bord} strokeWidth=".8" stroke="var(--trait)" />
           <path
             d={`M${n1(-etage.toit * 0.96)} -8V-3M${n1(etage.toit * 0.96)} -8V-3`}
             strokeWidth=".5"
           />
-          <g fill="#c98f33" stroke="none">
+          <g fill="var(--trait)" stroke="none">
             <circle cx={-etage.toit * 0.96} cy="-2" r="1.3" />
             <circle cx={etage.toit * 0.96} cy="-2" r="1.3" />
           </g>
@@ -100,10 +100,10 @@ export const Pagode = ({ transform }: { transform: string }) => (
         </g>
       </g>
     ))}
-    <g className="etage" style={{ '--i': 5 } as React.CSSProperties}>
+    <g className="etage" style={{ '--i': 5 } as React.CSSProperties} stroke="var(--fleche)">
     <path d="M-5 -233Q0 -240 5 -233M0 -236V-296" strokeWidth="1" />
     <path d={ANNEAUX} strokeWidth=".8" />
-    <path d="M0 -288Q-4 -292 0 -299Q4 -292 0 -288Z" fill="#c98f33" strokeWidth=".5" />
+    <path d="M0 -288Q-4 -292 0 -299Q4 -292 0 -288Z" fill="var(--trait)" strokeWidth=".5" />
     </g>
   </g>
 );
@@ -121,15 +121,15 @@ export const Pin = ({ transform }: { transform: string }) => (
   <g transform={transform} fill="none" strokeLinecap="round" strokeLinejoin="round">
     <path
       d="M-5 2C-6 -18 9 -30 4 -50C0 -68 -5 -80 -2 -104C0 -82 6 -70 9 -52C12 -30 -1 -18 3 2Z"
-      fill="#b98348"
+      fill="var(--tronc)"
       stroke={ENCRE}
       strokeWidth=".7"
     />
     <path d="M-1 0C-1 -16 9 -30 7 -48M3 -24C-8 -30 -16 -34 -27 -37M7 -40C14 -46 20 -49 28 -50M2 -60C-6 -65 -12 -67 -19 -68M1 -76C8 -80 12 -82 18 -83" stroke={ENCRE} strokeWidth="1" />
     {PLATEAUX.map(([x, y, taille]) => (
       <g key={y} transform={`translate(${x} ${y}) scale(${taille})`}>
-        <path d="M-32 4C-37 -4 -27 -9 -21 -7C-18 -15 -7 -16 -3 -11C3 -18 15 -15 17 -8C25 -11 36 -4 32 4C22 9 -22 9 -32 4Z" fill="#b5ad5f" stroke="#8b8540" strokeWidth=".9" />
-        <path d="M-24 0Q-17 -6 -9 -2M-9 -2Q0 -9 9 -3M9 -3Q17 -7 25 0M-16 4Q-6 0 2 4M2 4Q11 0 19 3" stroke="#8b8540" strokeWidth=".7" opacity=".75" />
+        <path d="M-32 4C-37 -4 -27 -9 -21 -7C-18 -15 -7 -16 -3 -11C3 -18 15 -15 17 -8C25 -11 36 -4 32 4C22 9 -22 9 -32 4Z" fill="var(--feuille)" stroke="var(--feuille-trait)" strokeWidth=".9" />
+        <path d="M-24 0Q-17 -6 -9 -2M-9 -2Q0 -9 9 -3M9 -3Q17 -7 25 0M-16 4Q-6 0 2 4M2 4Q11 0 19 3" stroke="var(--feuille-trait)" strokeWidth=".7" opacity=".75" />
       </g>
     ))}
   </g>

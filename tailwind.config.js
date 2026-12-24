@@ -12,6 +12,9 @@ export default {
         or: 'var(--or)',
         'or-fonce': 'var(--or-fonce)',
         bordure: 'var(--bordure)',
+        nuit: 'var(--nuit)',
+        'sur-or': 'var(--sur-or)',
+        'sur-encre': 'var(--sur-encre)',
       },
       fontFamily: {
         zen: ['"Zen Kaku Gothic New"', 'system-ui', 'sans-serif'],

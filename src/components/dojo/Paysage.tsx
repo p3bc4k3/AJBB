@@ -29,7 +29,7 @@ const Colline = ({ crete, fond, trait, lignes }: { crete: string; fond: string; 
 const AvantColline = () => (
   <g transform="translate(0 20)">
     <path d="M0 330C200 320 340 236 560 246S880 372 1080 366V481H0Z" fill="url(#colline-2)" />
-    <g fill="none" stroke="#c8913a" strokeWidth=".8">
+    <g fill="none" stroke="var(--trait)" strokeWidth=".8">
       {[0, 7, 15, 24, 34].map((ecart, i) => (
         <path key={ecart} d="M0 330C200 320 340 236 560 246S880 372 1080 366" transform={`translate(0 ${ecart})`} opacity={0.6 - i * 0.11} />
       ))}
@@ -39,10 +39,10 @@ const AvantColline = () => (
 
 const Nuage = ({ transform, className = '' }: { transform: string; className?: string }) => (
   <g transform={transform}>
-    <g className={`nuage ${className}`} strokeLinecap="round" stroke="#d3a14a" strokeWidth=".9">
+    <g className={`nuage ${className}`} strokeLinecap="round" stroke="var(--trait-clair)" strokeWidth=".9">
       <path
         d="M4 34C-8 34 -8 19 5 19C7 6 26 3 33 14C40 -3 68 -3 73 13C84 7 97 14 94 24C106 22 110 34 98 34Z"
-        fill="#fffdf4"
+        fill="var(--nuage)"
       />
       <path d="M33 14C36 19 33 24 28 23M73 13C69 17 71 23 76 23M-26 39H70M18 44H124" fill="none" />
     </g>
@@ -86,28 +86,28 @@ const Paysage = ({ className = '' }: { className?: string }) => (
     >
       <defs>
         <linearGradient id="soleil" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ffe3a0" />
-          <stop offset="1" stopColor="#f8c25c" />
+          <stop stopColor="var(--soleil-haut)" />
+          <stop offset="1" stopColor="var(--soleil-bas)" />
         </linearGradient>
         <radialGradient id="halo">
-          <stop offset=".45" stopColor="#ffe6a8" stopOpacity=".75" />
-          <stop offset="1" stopColor="#ffe6a8" stopOpacity="0" />
+          <stop offset=".45" stopColor="var(--halo)" stopOpacity=".75" />
+          <stop offset="1" stopColor="var(--halo)" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="ombre-judokas">
           <stop stopColor="#7a4a14" stopOpacity=".5" />
           <stop offset="1" stopColor="#7a4a14" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="colline-1" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#fbe5b0" />
-          <stop offset="1" stopColor="#fdf0cd" />
+          <stop stopColor="var(--colline-1)" />
+          <stop offset="1" stopColor="var(--colline-1-bas)" />
         </linearGradient>
         <linearGradient id="colline-2" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#f6d183" />
-          <stop offset="1" stopColor="#fae1a6" />
+          <stop stopColor="var(--colline-2)" />
+          <stop offset="1" stopColor="var(--colline-2-bas)" />
         </linearGradient>
         <linearGradient id="colline-3" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#eebb58" />
-          <stop offset="1" stopColor="#f4cc7c" />
+          <stop stopColor="var(--colline-3)" />
+          <stop offset="1" stopColor="var(--colline-3-bas)" />
         </linearGradient>
       </defs>
 
@@ -115,7 +115,7 @@ const Paysage = ({ className = '' }: { className?: string }) => (
         <g className="soleil-leve">
           <circle cx="1200" cy="226" r="300" fill="url(#halo)" />
           <circle cx="1200" cy="226" r="180" fill="url(#soleil)" />
-          <g fill="none" stroke="#dca544" strokeWidth=".8">
+          <g fill="none" stroke="var(--trait-soleil)" strokeWidth=".8">
             <circle cx="1200" cy="226" r="188" opacity=".9" />
             <circle cx="1200" cy="226" r="197" opacity=".55" />
             <circle cx="1200" cy="226" r="209" opacity=".3" />
@@ -129,27 +129,27 @@ const Paysage = ({ className = '' }: { className?: string }) => (
         className="hidden xl:block"
         d="M1404 96q7 -7 12 0q6 -6 13 -1M1432 80q6 -6 10 0q5 -5 11 -1M1440 108q5 -5 9 0q5 -5 10 -1"
         fill="none"
-        stroke="#a5713a"
+        stroke="var(--trait)"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
       <path
         d="M964 118q5 -5 9 0q5 -5 10 -1M942 132q5 -5 8 0q4 -4 9 -1"
         fill="none"
-        stroke="#a5713a"
+        stroke="var(--trait)"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
 
       <g className="plan" style={plan(28)}>
         <g className="colline">
-          <Colline crete={CRETES[0]} fond="url(#colline-1)" trait="#dcb26a" lignes={7} />
+          <Colline crete={CRETES[0]} fond="url(#colline-1)" trait="var(--trait-clair)" lignes={7} />
         </g>
       </g>
 
       <g className="plan" style={plan(16)}>
         <g className="colline" style={plan(0, 0.1)}>
-          <Colline crete={CRETES[1]} fond="url(#colline-2)" trait="#c8913a" lignes={8} />
+          <Colline crete={CRETES[1]} fond="url(#colline-2)" trait="var(--trait)" lignes={8} />
           {/* Béziers à gauche des judokas, le Japon à droite ; resserrés sur petit écran */}
           <g className="hidden xl:block">
             <Pin transform="translate(1524 300) scale(1.05)" />
@@ -171,13 +171,13 @@ const Paysage = ({ className = '' }: { className?: string }) => (
 
       <g className="plan" style={plan(6)}>
         <g className="colline" style={plan(0, 0.2)}>
-          <Colline crete={CRETES[2]} fond="url(#colline-3)" trait="#c08a3a" lignes={3} />
+          <Colline crete={CRETES[2]} fond="url(#colline-3)" trait="var(--trait)" lignes={3} />
           <Vignes sol={solVignes} de={300} a={1010} rangs={5} />
           <Vignes sol={solVignes} de={1330} a={2100} rangs={6} />
         </g>
       </g>
 
-      <Colline crete={CRETES[3]} fond="var(--dune)" trait="#b87d28" lignes={6} />
+      <Colline crete={CRETES[3]} fond="var(--dune)" trait="var(--trait)" lignes={6} />
       <ellipse cx="1215" cy="413" rx="170" ry="13" fill="url(#ombre-judokas)" />
     </svg>
 );

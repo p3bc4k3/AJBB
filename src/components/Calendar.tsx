@@ -13,10 +13,10 @@ type Evenement = Omit<Event, 'type'> & { type: TypeEvenement };
 
 // `couleur` pour les repères, `fond` et `texte` pour les étiquettes.
 const TYPES: Record<TypeEvenement, { label: string; couleur: string; fond: string; texte: string }> = {
-  holiday: { label: 'Vacances', couleur: '#f97316', fond: '#fdebd8', texte: '#8f3d06' },
-  competition: { label: 'Compétition', couleur: '#ef4444', fond: '#fde8e6', texte: '#a51b1b' },
-  training: { label: 'Stage', couleur: '#3b82f6', fond: '#e4ecfd', texte: '#1e40af' },
-  event: { label: 'Événement', couleur: '#ca8a04', fond: '#fdf0c8', texte: '#7a4a08' },
+  holiday: { label: 'Vacances', couleur: '#f97316', fond: 'var(--vacances-fond)', texte: 'var(--vacances)' },
+  competition: { label: 'Compétition', couleur: '#ef4444', fond: 'var(--competition-fond)', texte: 'var(--competition)' },
+  training: { label: 'Stage', couleur: '#3b82f6', fond: 'var(--stage-fond)', texte: 'var(--stage)' },
+  event: { label: 'Événement', couleur: '#ca8a04', fond: 'var(--creme)', texte: 'var(--evenement)' },
 };
 
 const LEGENDE: { type: TypeEvenement; label: string }[] = [
@@ -305,7 +305,7 @@ const Calendar = () => {
 
     if (status === 'closed') {
       return (
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#fde8e6] px-4 py-2 text-base font-bold text-[#a51b1b]">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--competition-fond)] px-4 py-2 text-base font-bold text-[var(--competition)]">
           <AlertCircle size={18} aria-hidden="true" />
           Inscriptions fermées
         </p>
@@ -315,7 +315,7 @@ const Calendar = () => {
     return (
       <>
         {status === 'lastDay' && (
-          <p className="mt-3 flex w-fit items-center gap-2 rounded-full bg-[#fdebd8] px-4 py-2 text-base font-bold text-[#8f3d06]">
+          <p className="mt-3 flex w-fit items-center gap-2 rounded-full bg-[var(--vacances-fond)] px-4 py-2 text-base font-bold text-[var(--vacances)]">
             <AlertCircle size={18} aria-hidden="true" />
             Dernier jour pour s'inscrire !
           </p>
@@ -427,13 +427,13 @@ const Calendar = () => {
         {vacances && (
           <span
             aria-hidden="true"
-            className={`absolute inset-x-0 inset-y-1.5 -z-20 bg-[#fdebd8] ${debut ? 'rounded-l-full' : ''} ${fin ? 'rounded-r-full' : ''}`}
+            className={`absolute inset-x-0 inset-y-1.5 -z-20 bg-[var(--vacances-fond)] ${debut ? 'rounded-l-full' : ''} ${fin ? 'rounded-r-full' : ''}`}
           />
         )}
         <span
           data-glisse={`jour-${day}`}
           className={`flex h-10 w-10 items-center justify-center rounded-full text-base tabular-nums transition-[color,box-shadow] duration-300 group-hover:shadow-[inset_0_0_0_1.5px_var(--or)] ${
-            choisi === day ? 'font-bold text-white' : isToday(day) ? 'bg-[var(--dune)] font-bold text-encre' : 'text-encre'
+            choisi === day ? 'font-bold text-sur-encre' : isToday(day) ? 'bg-[var(--dune)] font-bold text-encre' : 'text-encre'
           }`}
         >
           {day}
@@ -478,13 +478,13 @@ const Calendar = () => {
       <section className="section bg-surface">
         <Vague className="text-surface" />
         <div className="conteneur">
-          <p className="mx-auto mb-10 max-w-3xl rounded-[28px] bg-[#fdf0c8] px-6 py-5 text-center text-base text-encre lg:mb-14">
+          <p className="mx-auto mb-10 max-w-3xl rounded-[28px] bg-[var(--creme)] px-6 py-5 text-center text-base text-encre lg:mb-14">
             Les dates de ce calendrier sont <strong>prévisionnelles</strong> et peuvent évoluer. Les grands
             événements du club sont annoncés officiellement sur notre communauté WhatsApp.
           </p>
 
           {getTodayEvents().length > 0 && (
-            <div className="mb-12 rounded-[36px] bg-[#fdf0c8] p-6 sm:p-9">
+            <div className="mb-12 rounded-[36px] bg-[var(--creme)] p-6 sm:p-9">
               <div className="mb-6 flex items-center gap-5">
                 <span className="pastille shrink-0 !bg-surface">
                   <CalendarIcon size={26} aria-hidden="true" />
@@ -552,7 +552,7 @@ const Calendar = () => {
                 <>
                   <h3 className="titre-carte mb-6">Événements à venir</h3>
 
-                  <div className="mb-7 rounded-[28px] bg-[#fdf0c8] p-6 sm:p-7">
+                  <div className="mb-7 rounded-[28px] bg-[var(--creme)] p-6 sm:p-7">
                     <div className="mb-4 flex min-h-[44px] flex-wrap items-center gap-x-3">
                       <Filter size={20} aria-hidden="true" className="text-or-fonce" />
                       <h4 className="font-bold text-encre">Filtrer par catégorie</h4>
