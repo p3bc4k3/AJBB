@@ -1,3 +1,200 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('./assets/fonts/zen-kaku-gothic-new-latin-900-normal.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  /* Couleurs du club */
+  --papier: #fefce8; /* fond principal */
+  --surface: #ffffff; /* fond secondaire, cartes */
+  --encre: #111827; /* titres, survols */
+  --texte: #4b5563; /* paragraphes */
+  --or: #ca8a04; /* décor uniquement : trop clair pour du petit texte */
+  --or-fonce: #a16207; /* boutons, liens */
+  --bordure: #f4e5ba; /* --or à 20 % sur --papier */
+
+  /* Plans du paysage : --or mélangé à --papier, du plus lointain au plus proche */
+  --plan-soleil: #eedaa4;
+  --plan-1: #f4e5ba;
+  --plan-2: #ead191;
+  --plan-3: #deb55b;
+  --plan-4: #ca8a04;
+  --plan-5: #a16207;
+
+  --hauteur-entete: 68px;
+  --sortie: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  :root {
+    --hauteur-entete: 80px;
+  }
+}
+
+@layer components {
+  /* Enveloppe des pages passées au nouveau design. */
+  .theme-dojo {
+    @apply min-h-screen bg-papier font-zen text-[17px] leading-[1.7] text-texte;
+  }
+  .theme-dojo :focus-visible {
+    outline: 3px solid var(--encre);
+    outline-offset: 3px;
+  }
+  .theme-dojo .sur-encre :focus-visible {
+    outline-color: var(--or);
+  }
+  .theme-dojo [id] {
+    scroll-margin-top: var(--hauteur-entete);
+  }
+
+  .conteneur {
+    @apply mx-auto w-full max-w-[1240px] px-5;
+  }
+  .section {
+    @apply py-16 lg:py-28;
+  }
+
+  .titre-section {
+    @apply text-[1.75rem] font-black leading-[1.15] tracking-[-0.01em] text-encre lg:text-[2.5rem];
+    text-wrap: balance;
+  }
+  .titre-carte {
+    @apply text-xl font-bold leading-snug text-encre lg:text-[1.375rem];
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded border-2 border-or-fonce bg-or-fonce px-6 text-base font-bold leading-tight text-white lg:text-[17px];
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn:hover {
+    @apply border-encre bg-encre text-white;
+  }
+  .btn-contour {
+    @apply border-encre bg-transparent text-encre;
+  }
+  .btn-encre {
+    @apply border-encre bg-encre;
+  }
+  .btn-encre:hover {
+    @apply border-white bg-white text-encre;
+  }
+
+  .lien {
+    @apply inline-flex min-h-[44px] items-center font-bold text-encre;
+    text-decoration: underline;
+    text-decoration-color: var(--or);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+    transition: color 0.2s, text-underline-offset 0.2s;
+  }
+  .lien:hover {
+    @apply text-or-fonce;
+    text-underline-offset: 4px;
+  }
+
+  .carte {
+    @apply rounded border border-bordure bg-surface;
+    transition: border-color 0.2s;
+  }
+  .carte:hover {
+    border-color: var(--or);
+  }
+  .zoom img {
+    transition: transform 0.5s var(--sortie);
+  }
+  .zoom:hover img {
+    transform: scale(1.04);
+  }
+
+  /* Apparition au défilement : l'état masqué n'est posé que par le script
+     (voir Reveal.tsx), le contenu reste donc visible par défaut. */
+  .reveal-attente {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .reveal-visible {
+    transition: opacity 0.6s var(--sortie), transform 0.6s var(--sortie);
+    transition-delay: var(--retard, 0s);
+  }
+
+  /* Ouverture du hero, jouée une seule fois. */
+  .hero-entree {
+    animation: hero-entree 0.6s var(--sortie) backwards;
+    animation-delay: var(--retard, 0s);
+  }
+  .porte-gauche,
+  .porte-droite {
+    animation: porte-gauche 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.6s backwards;
+  }
+  .porte-gauche {
+    transform: translateX(-170px);
+  }
+  .porte-droite {
+    transform: translateX(170px);
+    animation-name: porte-droite;
+  }
+
+  .menu-mobile {
+    animation: menu-mobile 0.25s var(--sortie);
+  }
+
+  /* Plan du paysage déplacé par --defilement (0 à 1, voir Paysage.tsx). */
+  .plan {
+    transform: translate3d(0, calc(var(--defilement, 0) * var(--course, 0) * 1px), 0);
+  }
+}
+
+@keyframes hero-entree {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes porte-gauche {
+  from {
+    transform: translateX(0);
+  }
+}
+@keyframes porte-droite {
+  from {
+    transform: translateX(0);
+  }
+}
+@keyframes menu-mobile {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-dojo *,
+  .theme-dojo *::before,
+  .theme-dojo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

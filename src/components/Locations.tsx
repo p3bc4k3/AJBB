@@ -1,6 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { MapPin, Navigation } from 'lucide-react';
+import { Navigation } from 'lucide-react';
 import Lightbox from './Lightbox';
+import TitreSection from './dojo/TitreSection';
+import Reveal from './dojo/Reveal';
+import Tatami from './dojo/Tatami';
 
 // Délai (ms) avant agrandissement : survol prolongé à la souris ou appui
 // long au doigt sur mobile.
@@ -70,59 +73,58 @@ const Locations = () => {
 
   return (
     <>
-    <section id="lieux" className="py-20 bg-gray-50">
-      <div className="max-w-6xl mx-auto px-5">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-black mb-4 text-gray-900">Nos lieux d'entraînement</h2>
-          <p className="text-lg text-gray-600">Trois dojos pour vous accueillir</p>
-        </div>
+    <section id="lieux" className="section bg-surface">
+      <div className="conteneur">
+        <TitreSection titre="Nos lieux d'entraînement" intro="Trois dojos pour vous accueillir" />
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid gap-5 lg:grid-cols-3">
           {locations.map((location, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 text-center"
-            >
-              <div className="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                <MapPin size={24} className="text-white" />
-              </div>
-              
-              <h3 className="text-xl font-bold mb-4 text-gray-900">{location.name}</h3>
+            <Reveal key={location.name} rang={index}>
+              <div className="carte flex h-full flex-col overflow-hidden">
+                {location.photos ? (
+                  <div className="grid aspect-[3/2] grid-cols-3 grid-rows-2 gap-[3px] bg-encre">
+                    {location.photos.map((photo, photoIndex) => (
+                      <button
+                        key={photo.src}
+                        type="button"
+                        onClick={() => {
+                          clearPress();
+                          setLightbox({ images: location.photos!.map(({ src }) => src), index: photoIndex });
+                        }}
+                        onMouseEnter={() => startPress(location.photos!, photoIndex)}
+                        onMouseLeave={clearPress}
+                        onTouchStart={() => startPress(location.photos!, photoIndex)}
+                        onTouchEnd={clearPress}
+                        onTouchCancel={clearPress}
+                        onContextMenu={(e) => e.preventDefault()}
+                        className={`zoom relative cursor-zoom-in select-none overflow-hidden focus-visible:!outline-offset-[-6px] ${
+                          photoIndex === 0 ? 'col-span-2 row-span-2' : ''
+                        }`}
+                      >
+                        <img src={photo.src} alt={photo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <Tatami />
+                )}
 
-              {location.photos && (
-                <div className="grid grid-cols-3 gap-1.5 mb-6">
-                  {location.photos.map((photo, photoIndex) => (
-                    <img
-                      key={photo.src}
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                      className="w-full aspect-square object-cover rounded-lg cursor-zoom-in select-none"
-                      onMouseEnter={() => startPress(location.photos!, photoIndex)}
-                      onMouseLeave={clearPress}
-                      onTouchStart={() => startPress(location.photos!, photoIndex)}
-                      onTouchEnd={clearPress}
-                      onTouchCancel={clearPress}
-                      onContextMenu={(e) => e.preventDefault()}
-                    />
-                  ))}
+                <div className="flex grow flex-col items-start p-6 lg:p-8">
+                  <h3 className="titre-carte">{location.name}</h3>
+                  <p className="mb-6 mt-2 whitespace-pre-line">{location.address}</p>
+                  <a
+                    href={location.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`S'y rendre : ${location.name}`}
+                    className="btn mt-auto"
+                  >
+                    <Navigation size={18} aria-hidden="true" />
+                    S'y rendre
+                  </a>
                 </div>
-              )}
-
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line">
-                {location.address}
-              </p>
-              
-              <a
-                href={location.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 mt-6 px-4 py-2 bg-yellow-600 text-white font-semibold rounded-lg hover:bg-black transition-all duration-300 transform hover:-translate-y-1"
-              >
-                <Navigation size={16} />
-                S'y rendre
-              </a>
-            </div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

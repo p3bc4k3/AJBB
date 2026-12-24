@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import SeoManager from './components/SeoManager';
+import RetourEnHaut from './components/RetourEnHaut';
 import Inscription from './pages/Inscription';
 import InformationsPratiques from './pages/InformationsPratiques';
 import Planning from './pages/Planning';
@@ -17,6 +18,7 @@ function App() {
     <Router>
       <div className="min-h-screen">
         <SeoManager />
+        <RetourEnHaut />
         <Routes>
           <Route path="/inscription" element={<Inscription />} />
           <Route path="/informations-pratiques" element={<InformationsPratiques />} />
