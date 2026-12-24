@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { allerASection } from '../../utils/defilement';
+import Glisseur from './Glisseur';
 
 type Groupe = 'club' | 'pratiquer';
 
@@ -27,20 +28,25 @@ const EnTete = () => {
   const { pathname } = useLocation();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [groupeOuvert, setGroupeOuvert] = useState<Groupe | null>(null);
+  const [survol, setSurvol] = useState<string | null>(null);
+  const [survolSousMenu, setSurvolSousMenu] = useState<string | null>(null);
   const [defile, setDefile] = useState(false);
   const [lieuxVisibles, setLieuxVisibles] = useState(false);
   const enTeteRef = useRef<HTMLElement>(null);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
+  const lectureRef = useRef<HTMLSpanElement>(null);
 
   const fermer = () => {
     setMenuOuvert(false);
     setGroupeOuvert(null);
   };
 
-  // Fond de l'en-tête et repérage de la section « Nos lieux » sur l'accueil.
+  // Fond de l'en-tête, ligne de lecture et repérage de la section « Nos lieux ».
   useEffect(() => {
     const auDefilement = () => {
       setDefile(window.scrollY > 8);
+      const course = document.documentElement.scrollHeight - window.innerHeight;
+      lectureRef.current?.style.setProperty('transform', `scaleX(${course > 0 ? Math.min(1, window.scrollY / course) : 0})`);
       const cadre = document.getElementById('lieux')?.getBoundingClientRect();
       setLieuxVisibles(!!cadre && cadre.top <= 120 && cadre.bottom > 120);
     };
@@ -86,10 +92,24 @@ const EnTete = () => {
 
   const estActif = (to: string) => (to === '/#lieux' ? lieuxVisibles : pathname === to);
 
-  const classeNiveau1 = (actif: boolean) =>
-    `flex min-h-[56px] w-full items-center justify-between gap-1.5 border-b border-bordure text-xl font-bold transition-colors duration-200 hover:text-or-fonce lg:min-h-[44px] lg:w-auto lg:border-0 lg:text-base lg:font-medium lg:shadow-[0_2px_0_0_transparent] ${
-      actif ? 'text-or-fonce lg:!shadow-[0_2px_0_0_var(--or)]' : 'text-encre'
-    }`;
+  const entreeActive =
+    pathname === '/' && !lieuxVisibles
+      ? 'accueil'
+      : clubItems.some((item) => estActif(item.to))
+        ? 'club'
+        : pratiquerItems.some((item) => estActif(item.to))
+          ? 'pratiquer'
+          : pathname === '/photos'
+            ? 'photos'
+            : null;
+
+  const niveau1 = (cle: string) => ({
+    'data-glisse': cle,
+    onMouseEnter: () => setSurvol(cle),
+    className: `entree-menu ${entreeActive === cle ? 'entree-active' : ''}`,
+  });
+
+  const rang = (i: number) => ({ '--rang': i }) as React.CSSProperties;
 
   const auClicSection = (event: React.MouseEvent, id: string) => {
     fermer();
@@ -99,42 +119,45 @@ const EnTete = () => {
     requestAnimationFrame(() => requestAnimationFrame(() => allerASection(id)));
   };
 
-  const renderGroupe = (cle: Groupe, label: string, items: Entree[]) => {
+  const renderGroupe = (cle: Groupe, label: string, items: Entree[], position: number) => {
     const ouvert = groupeOuvert === cle;
+    const actif = items.find((item) => estActif(item.to))?.to ?? null;
     return (
-      <div className="relative">
+      <div className="relative" style={rang(position)}>
         <button
           type="button"
           aria-expanded={ouvert}
           aria-controls={`sous-menu-${cle}`}
           onClick={() => setGroupeOuvert(ouvert ? null : cle)}
-          className={classeNiveau1(items.some((item) => estActif(item.to)))}
+          {...niveau1(cle)}
         >
           {label}
           <ChevronDown
             aria-hidden="true"
-            className={`h-5 w-5 transition-transform duration-200 lg:h-4 lg:w-4 ${ouvert ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 transition-transform duration-500 ease-[var(--sortie)] lg:h-4 lg:w-4 ${ouvert ? 'rotate-180' : ''}`}
           />
         </button>
-        <div
-          id={`sous-menu-${cle}`}
-          hidden={!ouvert}
-          className="menu-mobile py-2 lg:absolute lg:left-0 lg:top-full lg:mt-3 lg:min-w-[220px] lg:overflow-hidden lg:rounded-3xl lg:bg-surface lg:px-2 lg:shadow-[var(--ombre-survol)]"
-        >
-          {items.map(({ label: libelle, to }) => {
-            const classe = `flex min-h-[48px] items-center rounded-2xl px-4 text-[17px] transition-colors duration-200 hover:bg-papier hover:text-or-fonce lg:min-h-[44px] lg:text-base ${
-              estActif(to) ? 'font-bold text-or-fonce' : 'text-encre'
-            }`;
-            return to.startsWith('/#') ? (
-              <a key={to} href={to} onClick={(event) => auClicSection(event, to.slice(2))} className={classe}>
-                {libelle}
-              </a>
-            ) : (
-              <Link key={to} to={to} onClick={fermer} aria-current={estActif(to) ? 'page' : undefined} className={classe}>
-                {libelle}
-              </Link>
-            );
-          })}
+        <div id={`sous-menu-${cle}`} className={`sous-menu ${ouvert ? 'sous-menu-ouvert' : ''}`}>
+          <div className="relative min-h-0 overflow-hidden" onMouseLeave={() => setSurvolSousMenu(null)}>
+            <Glisseur cible={ouvert ? survolSousMenu ?? actif : null} className="hidden !rounded-2xl lg:block" />
+            {items.map(({ label: libelle, to }, i) => {
+              const proprietes = {
+                'data-glisse': to,
+                style: rang(i),
+                onMouseEnter: () => setSurvolSousMenu(to),
+                className: `entree-sous-menu ${estActif(to) ? 'font-bold' : ''}`,
+              };
+              return to.startsWith('/#') ? (
+                <a key={to} href={to} onClick={(event) => auClicSection(event, to.slice(2))} {...proprietes}>
+                  <span>{libelle}</span>
+                </a>
+              ) : (
+                <Link key={to} to={to} onClick={fermer} aria-current={estActif(to) ? 'page' : undefined} {...proprietes}>
+                  <span>{libelle}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
@@ -149,7 +172,7 @@ const EnTete = () => {
     >
       <nav className="conteneur flex h-[var(--hauteur-entete)] items-center justify-between">
         <div className="flex items-center gap-2.5 text-xl font-black text-or-fonce">
-          <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className="h-8 w-auto lg:h-10" />
+          <img src="/img/Logo.png" alt="AJBB Logo" width={749} height={410} className={`h-8 w-auto origin-left transition-transform duration-700 ease-[var(--sortie)] lg:h-10 ${defile ? 'scale-90' : ''}`} />
           <span className="max-[339px]:sr-only">AJBB</span>
         </div>
 
@@ -166,18 +189,20 @@ const EnTete = () => {
             onClick={() => (menuOuvert ? fermer() : setMenuOuvert(true))}
             className="-mr-2 flex h-11 w-11 items-center justify-center text-encre lg:hidden"
           >
-            {menuOuvert ? <X size={28} aria-hidden="true" /> : <Menu size={28} aria-hidden="true" />}
+            <span aria-hidden="true" className={`barres ${menuOuvert ? 'barres-croix' : ''}`}>
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
         </div>
 
         <div
           id="navigation-principale"
-          className={`${
-            menuOuvert
-              ? 'menu-mobile fixed inset-x-0 bottom-0 top-[var(--hauteur-entete)] overflow-y-auto bg-papier px-5 pb-10 pt-2'
-              : 'hidden'
-          } lg:static lg:ml-auto lg:flex lg:items-center lg:gap-8 lg:overflow-visible lg:p-0`}
+          className={`menu-panneau ${menuOuvert ? 'menu-panneau-ouvert' : ''}`}
+          onMouseLeave={() => setSurvol(null)}
         >
+          <Glisseur cible={survol ?? groupeOuvert ?? entreeActive} className="hidden lg:block" />
           <Link
             to="/"
             onClick={() => {
@@ -185,22 +210,29 @@ const EnTete = () => {
               if (pathname === '/') requestAnimationFrame(() => requestAnimationFrame(() => allerASection('accueil')));
             }}
             aria-current={pathname === '/' ? 'page' : undefined}
-            className={classeNiveau1(pathname === '/' && !lieuxVisibles)}
+            style={rang(0)}
+            {...niveau1('accueil')}
           >
             Accueil
           </Link>
-          {renderGroupe('club', 'Le Club', clubItems)}
-          {renderGroupe('pratiquer', 'Pratiquer', pratiquerItems)}
+          {renderGroupe('club', 'Le Club', clubItems, 1)}
+          {renderGroupe('pratiquer', 'Pratiquer', pratiquerItems, 2)}
           <Link
             to="/photos"
             onClick={fermer}
             aria-current={pathname === '/photos' ? 'page' : undefined}
-            className={classeNiveau1(pathname === '/photos')}
+            style={rang(3)}
+            {...niveau1('photos')}
           >
             Photos & Actualités
           </Link>
         </div>
       </nav>
+      <span
+        ref={lectureRef}
+        aria-hidden="true"
+        className={`absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-or transition-opacity duration-500 ${defile && !menuOuvert ? '' : 'opacity-0'}`}
+      />
     </header>
   );
 };

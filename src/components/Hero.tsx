@@ -58,7 +58,7 @@ const Hero = () => (
             S'inscrire
           </a>
         </div>
-        <a href="/le-club" className="hero-entree lien mt-2.5 max-[359px]:text-[14.5px] !decoration-[rgb(17_24_39/0.4)] hover:!text-encre lg:mt-4" style={retard(0.55)}>
+        <a href="/le-club" className="hero-entree lien mt-2.5 max-[359px]:text-[14.5px] [--trait-lien:rgb(17_24_39/0.5)] hover:!text-encre lg:mt-4" style={retard(0.55)}>
           → Découvrir nos valeurs et notre équipe
         </a>
       </div>

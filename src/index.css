@@ -69,6 +69,10 @@
     scroll-margin-top: var(--hauteur-entete);
   }
 
+  .theme-dojo ::selection {
+    background: #f3c566;
+    color: var(--encre);
+  }
   .theme-dojo .lucide {
     stroke-width: 1.5;
   }
@@ -100,6 +104,16 @@
     transform: translateY(-2px);
     box-shadow: 0 18px 30px -14px rgb(122 74 20 / 0.75);
   }
+  .btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.1s;
+  }
+  .btn > svg {
+    transition: transform 0.5s var(--sortie);
+  }
+  .btn:hover > svg {
+    transform: rotate(-8deg) scale(1.12);
+  }
   .btn-encre {
     @apply bg-encre;
   }
@@ -114,17 +128,15 @@
     box-shadow: none;
   }
 
+  /* Le trait se retire puis se redessine au survol. */
   .lien {
     @apply inline-flex min-h-[44px] items-center font-bold text-encre;
-    text-decoration: underline;
-    text-decoration-color: var(--or);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 7px;
-    transition: color 0.2s, text-underline-offset 0.2s;
+    background: linear-gradient(var(--trait-lien, var(--or)), var(--trait-lien, var(--or))) no-repeat 0 calc(100% - 6px) / 100% 1px;
+    transition: color 0.3s;
   }
   .lien:hover {
     @apply text-or-fonce;
-    text-underline-offset: 4px;
+    animation: trait-lien 0.8s var(--sortie);
   }
 
   .carte {
@@ -141,6 +153,12 @@
     border-radius: 58% 42% 47% 53% / 48% 56% 44% 52%;
     outline: 1px solid #e0b863;
     outline-offset: 4px;
+  }
+  .pastille > svg {
+    transition: transform 0.6s var(--sortie);
+  }
+  :hover > .pastille > svg {
+    transform: scale(1.16) rotate(-6deg);
   }
   .galet {
     border-radius: 58% 42% 38% 62% / 52% 46% 54% 48%;
@@ -188,8 +206,169 @@
     animation-direction: alternate-reverse;
   }
 
-  .menu-mobile {
-    animation: menu-mobile 0.4s var(--sortie);
+  /* Sélection qui glisse d'une entrée à l'autre (voir Glisseur.tsx). */
+  .glisseur {
+    @apply pointer-events-none absolute rounded-full bg-[#fbe3a4];
+    transition: opacity 0.3s;
+  }
+  .glisseur-pret {
+    transition: opacity 0.3s, left 0.55s var(--sortie), top 0.45s var(--sortie), width 0.55s var(--sortie), height 0.45s var(--sortie);
+  }
+
+  .entree-menu {
+    @apply relative flex min-h-[60px] w-full items-center justify-between gap-1.5 text-xl font-bold text-encre;
+    transition: color 0.3s, transform 0.4s var(--sortie);
+  }
+  .entree-sous-menu {
+    @apply relative flex min-h-[48px] items-center rounded-2xl px-4 text-[17px] text-encre;
+  }
+  .entree-sous-menu:focus-visible {
+    outline-offset: -3px;
+  }
+  .entree-sous-menu > span {
+    transition: transform 0.45s var(--sortie);
+  }
+  .entree-menu:active,
+  .entree-sous-menu:active > span {
+    transform: scale(0.97);
+  }
+  .sous-menu {
+    display: grid;
+  }
+
+  /* Trois traits qui se croisent. */
+  .barres {
+    @apply relative block h-4 w-6;
+  }
+  .barres > span {
+    @apply absolute left-0 h-[1.5px] w-full rounded-full bg-encre;
+    transition: transform 0.5s var(--sortie), opacity 0.25s, width 0.4s var(--sortie);
+  }
+  .barres > span:nth-child(2) {
+    top: 7px;
+    width: 70%;
+  }
+  .barres > span:nth-child(3) {
+    top: 14px;
+  }
+  .barres-croix > span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .barres-croix > span:nth-child(2) {
+    width: 0;
+    opacity: 0;
+  }
+  .barres-croix > span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 1023.98px) {
+    /* Le panneau s'ouvre en cercle depuis le bouton ; refermé, il sort du parcours clavier. */
+    .menu-panneau {
+      @apply fixed inset-x-0 bottom-0 overflow-y-auto bg-papier px-5 pb-10 pt-3;
+      top: var(--hauteur-entete);
+      visibility: hidden;
+      clip-path: circle(0 at calc(100% - 34px) -34px);
+      transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s 0.5s;
+    }
+    .menu-panneau-ouvert {
+      visibility: visible;
+      clip-path: circle(150vmax at calc(100% - 34px) -34px);
+      transition: clip-path 0.8s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s;
+    }
+    .menu-panneau > * {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .menu-panneau-ouvert > * {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s var(--sortie), transform 0.6s var(--sortie);
+      transition-delay: calc(0.12s + var(--rang, 0) * 0.07s);
+    }
+    .entree-menu::after,
+    .entree-active::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 1px;
+      width: 100%;
+      background: var(--bordure);
+    }
+    .entree-active {
+      @apply text-or-fonce;
+    }
+    .entree-active::before {
+      z-index: 1;
+      background: var(--or);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .menu-panneau-ouvert .entree-active::before {
+      transform: none;
+      transition: transform 0.9s var(--sortie) 0.4s;
+    }
+    .sous-menu {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.45s var(--sortie), visibility 0s 0.45s;
+    }
+    .sous-menu-ouvert {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows 0.55s var(--sortie), visibility 0s;
+    }
+    .entree-sous-menu {
+      opacity: 0;
+      transform: translateX(-14px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .sous-menu-ouvert .entree-sous-menu {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.5s var(--sortie), transform 0.5s var(--sortie), background-color 0.3s;
+      transition-delay: calc(0.08s + var(--rang, 0) * 0.05s), calc(0.08s + var(--rang, 0) * 0.05s), 0s;
+    }
+    .entree-sous-menu:active {
+      background-color: #fbe3a4;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .menu-panneau {
+      @apply relative ml-auto flex items-center gap-1;
+    }
+    .entree-menu {
+      @apply min-h-[44px] w-auto rounded-full px-4 text-base font-medium;
+    }
+    .sous-menu {
+      @apply absolute left-0 top-full mt-3 min-w-[230px] rounded-3xl bg-surface p-2;
+      box-shadow: var(--ombre-survol);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+      transform-origin: 40px 0;
+      transition: opacity 0.25s, transform 0.35s var(--sortie), visibility 0s 0.35s;
+    }
+    .sous-menu-ouvert {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.3s, transform 0.55s var(--sortie), visibility 0s;
+    }
+    .entree-sous-menu {
+      @apply min-h-[44px] text-base;
+    }
+    .entree-sous-menu:hover > span {
+      transform: translateX(5px);
+    }
+    .sous-menu-ouvert .entree-sous-menu {
+      animation: entree-sous-menu 0.5s var(--sortie) backwards;
+      animation-delay: calc(0.05s + var(--rang, 0) * 0.04s);
+    }
   }
 
   /* Plan du paysage déplacé par --defilement (0 à 1, voir Paysage.tsx). */
@@ -234,10 +413,24 @@
     border-radius: 44% 56% 57% 43% / 46% 58% 42% 54%;
   }
 }
-@keyframes menu-mobile {
+@keyframes trait-lien {
+  0% {
+    background-position: 100% calc(100% - 6px);
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% calc(100% - 6px);
+    background-size: 0 1px;
+  }
+  46% {
+    background-position: 0 calc(100% - 6px);
+    background-size: 0 1px;
+  }
+}
+@keyframes entree-sous-menu {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-8px);
   }
 }
 

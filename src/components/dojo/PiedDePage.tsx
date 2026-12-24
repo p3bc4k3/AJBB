@@ -67,7 +67,7 @@ const PiedDePage = () => (
           <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
             {liens.map(({ label, href }) => (
               <li key={href}>
-                <a href={href} className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-white">
+                <a href={href} className="inline-flex min-h-[44px] items-center transition duration-500 ease-[var(--sortie)] hover:translate-x-1 hover:text-white">
                   {label}
                 </a>
               </li>
@@ -85,7 +85,7 @@ const PiedDePage = () => (
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={nom}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-300 hover:bg-or hover:text-encre"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition duration-500 ease-[var(--sortie)] hover:-translate-y-1 hover:bg-or hover:text-encre"
               >
                 {icone}
               </a>
