@@ -22,7 +22,8 @@ const Presentation = () => (
           </a>
         </Reveal>
         <Reveal rang={1} className="relative mx-auto w-full max-w-[620px]">
-          <span aria-hidden="true" className="galet absolute -inset-3 rotate-6 bg-[#f8d488] lg:-inset-5" />
+          <span aria-hidden="true" className="galet absolute -inset-2 rotate-3 border border-or lg:-inset-3" />
+          <span aria-hidden="true" className="galet absolute -inset-3 rotate-12 border border-[#e6c27a] lg:-inset-6" />
           <img
             src="/img/main/stage-toussaint-2025-1200.webp"
             srcSet="/img/main/stage-toussaint-2025-640.webp 640w, /img/main/stage-toussaint-2025-1200.webp 1200w"

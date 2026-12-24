@@ -6,7 +6,7 @@ const TRACES = [
 ];
 
 /**
- * Bord ondulé posé au-dessus d'une section, dans sa couleur (`text-…`).
+ * Bord ondulé doublé de fines lignes, posé au-dessus d'une section, dans sa couleur (`text-…`).
  * `lisere` colore la vague arrière.
  * La section doit être en `relative`.
  */
@@ -19,8 +19,19 @@ const Vague = ({ className, forme = 0, lisere }: { className: string; forme?: 0 
     aria-hidden="true"
     focusable="false"
   >
-    <path d={TRACES[forme][0]} fill={lisere} opacity={lisere ? 1 : 0.45} />
+    <path d={TRACES[forme][0]} fill={lisere} opacity={lisere ? 1 : 0.3} />
     <path d={TRACES[forme][1]} />
+    <g fill="none" stroke="#c98f33" strokeWidth="1">
+      {[-7, -14, -21].map((ecart, i) => (
+        <path
+          key={ecart}
+          d={TRACES[forme][1].replace('V120H0Z', '')}
+          transform={`translate(0 ${ecart})`}
+          opacity={0.6 - i * 0.18}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </g>
   </svg>
 );
 

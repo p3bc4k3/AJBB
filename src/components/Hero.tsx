@@ -30,11 +30,19 @@ const Hero = () => (
 
     <div className="relative bg-[var(--dune)] pb-28 text-center sm:pb-36 lg:pb-44">
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90V400H0Z" fill="var(--dune-ombre)" opacity=".5" />
-        <path d="M0 260C300 170 520 330 820 310S1260 210 1440 250V400H0Z" fill="#cf8b22" opacity=".38" />
+        <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90V400H0Z" fill="var(--dune-ombre)" opacity=".28" />
+        <path d="M0 260C300 170 520 330 820 310S1260 210 1440 250V400H0Z" fill="var(--dune-ombre)" opacity=".32" />
+        <g fill="none" stroke="#9a6212" strokeWidth=".8">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <g key={i} opacity={0.5 - i * 0.075} transform={`translate(0 ${i * 9})`}>
+              <path d="M0 90C260 20 420 150 700 210S1200 190 1440 90" vectorEffect="non-scaling-stroke" />
+              <path d="M0 260C300 170 520 330 820 310S1260 210 1440 250" vectorEffect="non-scaling-stroke" />
+            </g>
+          ))}
+        </g>
       </svg>
       <div className="conteneur relative">
-        <h1 className="hero-entree text-[clamp(1.9rem,9.6vw,5.5rem)] font-black uppercase leading-[1.02] tracking-[-0.02em] text-encre" style={retard(0.25)}>
+        <h1 className="hero-entree text-[clamp(1.9rem,9.6vw,5.5rem)] font-bold uppercase leading-[1.04] tracking-[-0.015em] text-encre" style={retard(0.25)}>
           Alliance Judo<br />
           <span>Bassin Biterrois</span>
         </h1>

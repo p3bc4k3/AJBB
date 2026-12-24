@@ -4,7 +4,7 @@ import Lightbox from './Lightbox';
 import TitreSection from './dojo/TitreSection';
 import Reveal from './dojo/Reveal';
 import Vague from './dojo/Vague';
-import { VueIllustree } from './dojo/Pagode';
+import { VueCanal, VueVignes } from './dojo/Biterrois';
 
 // Délai (ms) avant agrandissement : survol prolongé à la souris ou appui
 // long au doigt sur mobile.
@@ -20,6 +20,8 @@ interface LocationInfo {
   address: string;
   googleMapsUrl: string;
   photos?: LocationPhoto[];
+  /** Dessin affiché tant que le lieu n'a pas de photo. */
+  illustration?: React.ReactNode;
 }
 
 const Locations = () => {
@@ -44,7 +46,8 @@ const Locations = () => {
     {
       name: "Villeneuve-lès-Béziers",
       address: "Chem. Saint-Michel\n34420 Villeneuve-lès-Béziers",
-      googleMapsUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8"
+      googleMapsUrl: "https://maps.app.goo.gl/P5oGn9KirN87yKZW8",
+      illustration: <VueCanal />
     },
     {
       name: "Thézan-lès-Béziers",
@@ -68,7 +71,8 @@ const Locations = () => {
     {
       name: "Sauvian",
       address: "26 Rue des Tulipes\n34410 Sauvian",
-      googleMapsUrl: "https://maps.app.goo.gl/3cPcEGXFb8XW63sVA"
+      googleMapsUrl: "https://maps.app.goo.gl/3cPcEGXFb8XW63sVA",
+      illustration: <VueVignes />
     }
   ];
 
@@ -108,7 +112,7 @@ const Locations = () => {
                     ))}
                   </div>
                 ) : (
-                  <VueIllustree miroir={index > 0} />
+                  location.illustration
                 )}
 
                 <div className="flex grow flex-col items-start p-6 lg:p-8">
