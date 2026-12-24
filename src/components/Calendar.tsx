@@ -374,7 +374,7 @@ const Calendar = () => {
               <span>{categorie}{event.category}</span>
             </p>
           )}
-          {event.location && (
+          {event.location && event.locationUrl && (
             <a
               href={event.locationUrl}
               target="_blank"
@@ -384,6 +384,12 @@ const Calendar = () => {
               <MapPin size={16} aria-hidden="true" className="shrink-0" />
               {event.location}
             </a>
+          )}
+          {event.location && !event.locationUrl && (
+            <p className="flex min-h-[44px] w-fit items-center gap-2 text-base font-medium text-encre">
+              <MapPin size={16} aria-hidden="true" className="shrink-0" />
+              {event.location}
+            </p>
           )}
           {event.type !== 'holiday' && event.registrationDeadline && renderInscription(event as Event)}
         </div>

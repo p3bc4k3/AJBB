@@ -13,6 +13,7 @@ const ZOOM_PRESS_DELAY = 1200;
 
 interface LocationPhoto {
   src: string;
+  srcSet?: string;
   alt: string;
 }
 
@@ -57,14 +58,17 @@ const Locations = () => {
       photos: [
         {
           src: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-exterieur.webp",
+          srcSet: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-exterieur-960.webp 960w, /img/locations/thezan-les-beziers/dojo-thezan-les-beziers-exterieur.webp 2000w",
           alt: "Extérieur du dojo de judo de l'AJBB à Thézan-lès-Béziers"
         },
         {
           src: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-tatami.webp",
+          srcSet: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-tatami-640.webp 640w, /img/locations/thezan-les-beziers/dojo-thezan-les-beziers-tatami.webp 2000w",
           alt: "Tatami du dojo de judo de l'AJBB à Thézan-lès-Béziers"
         },
         {
           src: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-entree.webp",
+          srcSet: "/img/locations/thezan-les-beziers/dojo-thezan-les-beziers-entree-640.webp 640w, /img/locations/thezan-les-beziers/dojo-thezan-les-beziers-entree.webp 1500w",
           alt: "Accueil et entrée du dojo de judo de l'AJBB à Thézan-lès-Béziers"
         }
       ]
@@ -108,7 +112,14 @@ const Locations = () => {
                           photoIndex === 0 ? 'col-span-2 row-span-2' : ''
                         }`}
                       >
-                        <Photo src={photo.src} alt={photo.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                        <Photo
+                          src={photo.src}
+                          srcSet={photo.srcSet}
+                          sizes={photoIndex === 0 ? '(min-width: 768px) 360px, 67vw' : '(min-width: 768px) 170px, 40vw'}
+                          alt={photo.alt}
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
                       </button>
                     ))}
                   </div>
