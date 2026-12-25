@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { Instagram, Facebook } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Instagram, Facebook, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { videos } from '../data/videos';
 
 declare global {
@@ -29,7 +30,9 @@ const loadInstagramScript = () => {
   document.body.appendChild(script);
 };
 
-const Videos = () => {
+const NOMS = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+
+const Publications = () => {
   const tiktokVideos = videos.filter((video) => video.platform === 'tiktok');
   const instagramVideos = videos.filter((video) => video.platform === 'instagram');
   const facebookPosts = videos.filter((video) => video.platform === 'facebook');
@@ -128,6 +131,31 @@ const Videos = () => {
           </div>
         </div>
       )}
+    </div>
+  );
+};
+
+/** Rien n'est demandé à TikTok, Instagram ou Facebook avant l'accord du visiteur. */
+const Videos = () => {
+  const [accord, setAccord] = useState(false);
+  if (videos.length === 0) return null;
+  if (accord) return <Publications />;
+
+  const reseaux = [...new Set(videos.map(({ platform }) => NOMS[platform]))].join(' et ');
+  return (
+    <div className="mx-auto max-w-xl text-center">
+      <h3 className="titre-carte mb-3">Nos vidéos</h3>
+      <p>
+        Elles viennent de {reseaux}. En les affichant, vous acceptez que ces réseaux reçoivent votre adresse IP et
+        déposent leurs cookies.{' '}
+        <Link to="/mentions-legales" className="font-medium text-encre underline decoration-or underline-offset-4 hover:text-or-fonce">
+          En savoir plus
+        </Link>
+      </p>
+      <button type="button" className="btn btn-encre mt-6" onClick={() => setAccord(true)}>
+        <Play size={18} aria-hidden="true" />
+        Afficher les vidéos
+      </button>
     </div>
   );
 };

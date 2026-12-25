@@ -60,14 +60,16 @@ const MentionsLegales = () => (
           <h3 className="titre-carte mb-2 mt-8">Formulaires d'inscription externes</h3>
           <p>
             Les inscriptions (passage de grade, événements, fête de fin d'année, etc.) redirigent vers des formulaires
-            Google Forms, hébergés par Google Ireland Limited. Les informations que vous y saisissez sont soumises à la
-            politique de confidentialité de Google, et non à celle de ce site.
+            Google Forms, hébergés par Google Ireland Limited. L'association Alliance Judo Bassin Biterrois est
+            responsable des informations que vous y saisissez ; elles servent à gérer les inscriptions et la vie du club.
+            Google les héberge pour l'association.
           </p>
 
           <h3 className="titre-carte mb-2 mt-8">Contenus et cookies tiers</h3>
           <p>
-            La page Photos & Actualités intègre des publications provenant de TikTok, Instagram et Facebook. Dès leur
-            affichage, ces plateformes tierces peuvent déposer leurs propres cookies (mesure d'audience, publicité),
+            La page Photos & Actualités propose des publications provenant de TikTok, Instagram et Facebook. Elles ne sont
+            chargées que si vous cliquez sur « Afficher les vidéos ». Ces plateformes reçoivent alors votre adresse IP et
+            peuvent déposer leurs propres cookies (mesure d'audience, publicité),
             indépendamment de ce site. Nous vous invitons à consulter les politiques de confidentialité de TikTok, Meta
             (Instagram, Facebook) pour en savoir plus. Les liens vers nos réseaux sociaux en bas de page renvoient
             également vers ces plateformes tierces.
@@ -81,7 +83,14 @@ const MentionsLegales = () => (
             <a href="mailto:alliancejudobassinbiterrois@gmail.com" className="font-medium text-encre underline decoration-or underline-offset-4 [overflow-wrap:anywhere] hover:text-or-fonce">
               alliancejudobassinbiterrois@gmail.com
             </a>
-            . L'association ne vend ni ne partage vos données avec des tiers à des fins commerciales.
+            . L'association ne vend ni ne partage vos données avec des tiers à des fins commerciales. Vous pouvez aussi
+            adresser une réclamation à la CNIL (cnil.fr).
+          </p>
+
+          <h3 className="titre-carte mb-2 mt-8">Photos</h3>
+          <p>
+            Vous apparaissez, ou votre enfant apparaît, sur une photo de ce site et vous souhaitez son retrait ? Écrivez à
+            la même adresse en indiquant l'album et la photo.
           </p>
         </Reveal>
 
@@ -100,7 +109,7 @@ const MentionsLegales = () => (
         </Reveal>
 
         <p className="text-base">
-          Dernière mise à jour : septembre 2026.
+          Dernière mise à jour : décembre 2026.
         </p>
         </div>
       </div>
